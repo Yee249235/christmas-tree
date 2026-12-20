@@ -990,7 +990,7 @@ async function startCam(retry=true){
       closeStream();setTimeout(()=>{if(id===camRequest)startCam(false)},450);return;
     }
     vf.classList.add('fail');$('shoot').disabled=false;
-    $('nocamTxt').textContent='暂时无法实时取景，可以用系统相机拍照，或从相册选图。';
+    $('nocamTxt').textContent=camHelp(e);
     closeStream();}
 }
 function vfLoop(){if(!vfRun)return;const v=$('video'),s=720,t=performance.now()/1000;
@@ -1000,7 +1000,17 @@ function vfLoop(){if(!vfRun)return;const v=$('video'),s=720,t=performance.now()/
     if(live&&facing==='user'){vg.translate(s,0);vg.scale(-1,1);}vg.drawImage(src,(sw-m)/2,(sh-m)/2,m,m,0,0,s,s);vg.restore();
     if(camFrame!=='none'){const vgr=vg.createRadialGradient(s/2,s/2,s*.35,s/2,s/2,s*.75);vgr.addColorStop(0,'rgba(0,0,0,0)');vgr.addColorStop(1,'rgba(40,10,0,.45)');vg.fillStyle=vgr;vg.fillRect(0,0,s,s);}}
   drawFrame(vg,s,t,camFrame);if(camFrame!=='none')drawDate(vg,s);if(t-thumbT>.6){thumbT=t;syncCamFrame();}requestAnimationFrame(vfLoop);}
-const localCamera=['file:','blob:'].includes(location.protocol)&&(/Android|iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.maxTouchPoints>1);
+// Ask the browser, don't guess the device: touch-screen laptops opening the file locally can still use live view.
+// Only when the page has no camera API at all (e.g. a phone opening the downloaded file) go straight to the system camera.
+const localCamera=!(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+function camHelp(e){
+  const framed=(()=>{try{return window.top!==window.self}catch(_){return true}})();
+  if(framed)return '这里是预览窗口，摄像头被禁止了。把 html 下载下来，用浏览器打开就能实时取景；也可以先用系统相机拍。';
+  const n=e&&e.name;
+  if(n==='NotAllowedError'||n==='SecurityError')return '摄像头权限被拒绝了：点浏览器地址栏左边的图标，允许使用摄像头后关闭再打开相机。';
+  if(n==='NotFoundError'||n==='OverconstrainedError')return '没有找到摄像头。可以用系统相机拍照，或从相册选图。';
+  if(n==='NotReadableError'||n==='AbortError')return '摄像头正被别的软件占用（比如会议软件），关掉后再试。';
+  return '暂时无法实时取景，可以用系统相机拍照，或从相册选图。';}
 if(localCamera)$('openCam').querySelector('b').textContent='用手机拍照';
 function openCam(){if(S.photos.length>=5){toast('最多 5 张照片哦');return;}if(localCamera){$('iCam').click();return}$('cam').classList.add('show');startCam();vfRun=true;vfLoop();}
 function closeCam(){$('cam').classList.remove('show');vfRun=false;camRequest++;closeStream();}
