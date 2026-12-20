@@ -479,13 +479,11 @@ input::placeholder{color:rgba(246,239,227,.32)}
 .etop button.pri{border:0;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#2a1400;font-weight:700}
 .etop b{font-family:var(--serif);font-size:16px;letter-spacing:.3em}
 .estage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px;overflow:hidden}
-.pol{background:#fbf8f2;padding:4.5% 4.5% 16%;box-shadow:0 20px 50px rgba(0,0,0,.55);position:relative;width:min(84vw,44vh,420px);transition:width .3s ease}
-#ed.tall .pol{width:min(50vw,17vh,200px)}
-#ed.tall .pol .cap{font-size:clamp(13px,3.6vw,17px);white-space:nowrap}
+.pol{background:#fbf8f2;padding:calc(var(--pw) * .045) calc(var(--pw) * .045) calc(var(--pw) * .16);flex:none;box-shadow:0 20px 50px rgba(0,0,0,.55);position:relative;width:min(84vw,44vh,420px);--pw:min(84vw,44vh,420px)}
 .ebox canvas{touch-action:none;cursor:grab}
 .egrab{display:block;width:100%;height:18px;border:0;background:none;cursor:pointer;position:relative}
 .egrab::before{content:"";position:absolute;left:50%;top:7px;width:42px;height:4px;margin-left:-21px;border-radius:2px;background:rgba(255,255,255,.28)}
-.pol .cap{position:absolute;left:0;right:0;bottom:3.5%;text-align:center;font-family:"GV",cursive;font-size:clamp(22px,6.5vw,30px);color:#3a2a20}
+.pol .cap{position:absolute;left:0;right:0;bottom:3.5%;text-align:center;font-family:"GV",cursive;font-size:calc(var(--pw) * .075);white-space:nowrap;color:#3a2a20}
 .ebox{position:relative;aspect-ratio:1;overflow:hidden;touch-action:none;background:#222}
 .ebox canvas{width:100%;height:100%;display:block}
 .stk{position:absolute;transform:translate(-50%,-50%) rotate(var(--r));touch-action:none}
@@ -498,7 +496,7 @@ input::placeholder{color:rgba(246,239,227,.32)}
 .etabs{display:flex;justify-content:center;gap:28px;padding:6px 0 4px}
 .etabs button{background:none;border:0;color:var(--mute);font-size:14px;letter-spacing:.2em;padding:6px 0;border-bottom:2px solid transparent}
 .etabs button.on{color:var(--ink);border-color:var(--acc)}
-.epanel{height:min(30vh,250px);padding:6px 14px calc(10px + env(safe-area-inset-bottom));transition:height .3s ease}
+.epanel{height:min(30vh,250px);padding:6px 14px calc(10px + env(safe-area-inset-bottom));transition:height .32s cubic-bezier(.2,.8,.2,1)}
 #ed.tall .epanel{height:min(56vh,500px)}
 .fil{display:flex;gap:12px;overflow-x:auto;padding:6px 2px;scrollbar-width:none}
 .fil button{flex:none;background:none;border:0;color:var(--mute);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -4745,6 +4743,16 @@ const TOPS=[{id:'star',name:'星星',svg:'<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1
 const FX=[{id:'wave',name:'光波'},{id:'fire',name:'烟花'},{id:'meteor',name:'流星雨'},{id:'heart',name:'爱心'},{id:'conf',name:'彩带'},{id:'flake',name:'雪花'},{id:'star',name:'星光'},{id:'mix',name:'随机惊喜'}];
 const FX_ALL=FX.filter(f=>f.id!=='mix').map(f=>f.id);
 const BLESS=["开心快乐，万事顺意", "愿你被这个世界温柔以待", "往后的每个圣诞都有我", "新的一年，所求皆如愿", "你是我今年最好的礼物", "今晚的雪，替我抱抱你", "全世界的星光都偏爱你", "以后的冬天，我都陪你过", "遇见你，是今年最好的事", "圣诞快乐，我的唯一", "天冷了，手给我", "谢谢你一直在我身边", "敬我们闪闪发光的友谊", "好运和快乐都分你一半", "愿你今年也闪闪发光", "愿你自由自在，不慌不忙", "平安喜乐，万事胜意", "愿你身体健康，笑口常开", "愿家人团圆，灯火可亲", "谢谢你一直把我照顾好", "无论多远，心都在家里", "新的一年，一切都会好起来", "愿你所求皆所愿，所行皆坦途", "愿你所到之处，皆是晴天", "愿你的冬天，有雪也有暖", "愿你的每一天都有小惊喜", "许下的愿望，都会被听见", "愿你的日子，甜过圣诞糖果", "愿你勇敢，也被温柔以待", "愿你眼里有光，心中有爱"];
+// ---- text safety: this page is shared publicly, so free text (names, blessing, wishes, received gifts) is screened locally.
+// Matches ignore spaces/punctuation between characters and letter case; matches are replaced with ♥. Also blocks links and
+// long digit runs (phone / QQ numbers used for ads). Extend BAD_WORDS to add more.
+const BAD_WORDS=["傻逼","煞笔","傻比","沙比","傻屌","草泥马","操你","艹你","肏","你妈的","尼玛","他妈的","去死","死全家","滚蛋","贱人","贱货","婊子","狗日","杂种","王八蛋","狗东西","废物","脑残","智障","弱智","白痴","屌","鸡巴","色情","黄片","约炮","裸聊","嫖娼","卖淫","援交","赌博","博彩","赌场","六合彩","时时彩","百家乐","网赌","毒品","冰毒","海洛因","摇头丸","代开发票","刷单","返利","套现","贷款","枪支","炸药","法轮","台独","藏独","疆独","港独","六四","天安门事件","加微信","加微","加v","加qq","微信号","扫码","nmsl","cnm","tmd","wcnm","sb"];
+const BAD_RE=new RegExp(BAD_WORDS.map(w=>/^[a-z]+$/i.test(w)?'\\b'+w+'\\b':[...w].join('[\\s\\-_.·*~,，。、!！?？]*')).join('|')+'|(?:https?:\\/\\/|www\\.)\\S*|\\d{7,}','gi');
+function clean(s){return String(s||'').replace(BAD_RE,m=>'♥'.repeat(Math.min(3,[...m].length)));}
+// 30 wish ideas: the input shows one as its placeholder; tapping 许愿 with nothing typed makes that wish
+const WISH=["明年也一起过圣诞","愿你每天都开开心心","愿我们永远不走散","想和你去看一场雪","愿家人平安健康","新的一年暴富一次","愿所有努力都有回报","想和你一起去旅行","愿你被世界温柔以待","愿考试门门都过","愿你的烦恼都消失","每年圣诞都有你","愿工作顺顺利利","想吃遍全世界的甜品","愿我们越来越好","愿你永远十八岁","愿身边的人都在","明年一起看烟花","愿你夜夜都有好梦","愿爸妈身体健康","愿和好朋友常相聚","愿梦想一个个实现","想养一只小猫","愿每天都有好心情","一起把日子过成诗","愿你天天都被爱着","愿明年脱单成功","新的一年少熬夜","愿所求皆如愿","愿岁岁常欢愉"];
+let wishIdea=WISH[0],wishLast=-1;
+function nextWishIdea(){let i;do i=Math.floor(Math.random()*WISH.length);while(i===wishLast);wishLast=i;wishIdea=WISH[i];$('wIn').placeholder='比如：'+wishIdea;}
 const BLESS_TAG=["如意", "温柔", "相伴", "新年", "心意", "想你", "偏爱", "陪你", "心动", "唯一", "暖手", "好友", "干杯", "好运", "发光", "自在", "平安", "健康", "团圆", "感谢", "想家", "新岁", "坦途", "晴天", "暖冬", "惊喜", "星愿", "甜甜", "勇敢", "有光"],BLESS_CAT=["通用", "恋人", "恋人", "新年", "恋人", "恋人", "恋人", "恋人", "恋人", "恋人", "恋人", "朋友", "朋友", "朋友", "朋友", "朋友", "家人", "家人", "家人", "家人", "家人", "新年", "新年", "新年", "新年", "新年", "通用", "通用", "通用", "通用"];
 const HOLO=[{id:'rainbow',name:'极光金箔'},{id:'star',name:'星尘闪粉'},{id:'snow',name:'冰晶雪花'}];
 // Tap-the-screen blessings: a fixed pool of 30, dealt from a shuffled deck so none repeats until all have shown.
@@ -5164,8 +5172,13 @@ function makeWish(text,quiet=false){
   const k=KIND[S.kind],w={star,lab,text,t:0,ang:Math.random()*6.283,y:rnd(k.ry[0],k.ry[1]),sp:rnd(.18,.3)*(Math.random()<.5?1:-1),from:V(rnd(-2,2),camera.position.y-10,camera.position.z-9)};
   wishes.push(w);if(quiet)return;toast('愿望变成了一颗星 ✦',1600);chime();
 }
-function updWishes(dt,t){const R0=KIND[S.kind].R;
-  wishes.forEach((w,i)=>{w.ang+=w.sp*dt;const orbit=V(Math.cos(w.ang)*R0,w.y+Math.sin(t*.8+i)*.3,Math.sin(w.ang)*R0);
+// Orbit is an ellipse: depth radius R0, side radius shrunk so star + label stay inside the screen at every angle
+// (portrait phones are narrow, and the camera already fits the model to the screen width). Labels shrink on narrow screens.
+function updWishes(dt,t){const R0=KIND[S.kind].R,tH=Math.tan(camera.fov*Math.PI/360)*camera.aspect,d=camera.position.z,
+    ls=Math.min(1,Math.max(.55,tH*d/8)),hl=2.1*ls;let Rx=R0;
+  for(let a=0;a<6.28;a+=.13){const c=Math.abs(Math.cos(a));if(c>.05)Rx=Math.min(Rx,(.92*tH*(d-R0*Math.sin(a))-hl)/c);}
+  Rx=Math.max(2.5,Rx);
+  wishes.forEach((w,i)=>{w.ang+=w.sp*dt;w.lab.scale.set(4.2*ls,.66*ls,1);const orbit=V(Math.cos(w.ang)*Rx,w.y+Math.sin(t*.8+i)*.3,Math.sin(w.ang)*R0);
     if(w.t<1){w.t=Math.min(1,w.t+dt/2.2);const e=1-Math.pow(1-w.t,3),p=w.from.clone().lerp(orbit,e);p.y+=Math.sin(e*Math.PI)*3;w.star.position.copy(p);
       spark(p.x,p.y,p.z,rnd(-.3,.3),rnd(-.6,0),rnd(-.3,.3),new THREE.Color(S.theme.acc),1,rnd(1,1.6),rnd(.6,1.1),.4);if(w.t>=1){burstAt(orbit,120,3);chime();}}
     else w.star.position.copy(orbit);
@@ -5359,7 +5372,7 @@ function polTarget(i,n,t){
     E.set(0,-Math.cos(a)*.14,u.tilt*.45);
   }
   else if(S.kind==='santa'){s=n===5?1.02:1.12;const x=(i-(n-1)/2)*Math.min(2.48,10.65/n),y=5.48+.016*x*x;P.set(x,y-s,-1.5);E.set(0,Math.sin(t*.9+i)*.15,Math.sin(t*1.3+i)*.08+u.tilt*.5);}
-  else if(mode==='idle'){
+  else if(false){ // (old fixed slots, kept for reference) photos on the tree now ride the tree's rotation in every mode — see the last branch
     // Keep all five faces readable while choosing photos, even during the idle sway.
     const slots=[[],[[0,.45]],[[-1.22,1.62],[1.48,-1.48]],[[0,2.24],[-2,-1.32],[2,-1.32]],
       [[-1.34,1.77],[1.35,1.56],[-2.28,-1.56],[2.37,-1.85]],
@@ -5368,7 +5381,7 @@ function polTarget(i,n,t){
     P.set(x+.09*Math.sin(t*.6),y+.05*Math.sin(t+i),3.62-y*.37);
     E.set(0,0,(i%2?-.11:.11)+.04*Math.sin(t+i));s=n>3?1.01:1.22;
   }
-  else{s=1.23;const y=-5+u.t*11,r=Math.min(4.85,(1-u.t)*4.25+1.69);P.copy(root.localToWorld(V(Math.cos(u.a)*r,y-.6,Math.sin(u.a)*r)));E.set(0,Math.sin(t*.7+i*1.7)*.3,u.tilt+Math.sin(t*1.5+i)*.05);}
+  else{s=mode==='idle'?1.1:1.23;const y=-5+u.t*11,r=Math.min(4.85,(1-u.t)*4.25+1.69);P.copy(root.localToWorld(V(Math.cos(u.a)*r,y-.6,Math.sin(u.a)*r)));E.set(0,Math.sin(t*.7+i*1.7)*.3,u.tilt+Math.sin(t*1.5+i)*.05);}
   if(mode==='scatter'||mode==='text'||(mode==='tree'&&tPhase<2))s=0;
   return {P,E,s};
 }
@@ -5482,13 +5495,27 @@ function renderCats(){$('scat').innerHTML=CATS.map(c=>`<button class="chip${c===
   $('sgrid').innerHTML=STICKERS.map((s,i)=>s.c===curCat?`<button data-s="${i}"><img src="${s.d}" alt=""></button>`:'').join('');}
 $('scat').onclick=e=>{const b=e.target.closest('[data-c]');if(b){curCat=b.dataset.c;renderCats();}};
 $('sgrid').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const i=+b.dataset.s;edState.stk.push({i,x:edState.stk.length%2?.81:.19,y:edState.stk.length%4<2?.78:.21,w:.27,r:rnd(-.2,.2)});drawStk();select(edState.stk.length-1);$('ed').classList.remove('tall');};
-// Swiping up / scrolling down in the sticker grid grows the panel; pulling down while already at the top shrinks it.
-// (No shrink on scrollTop==0 by itself: growing the panel can make the grid fit and reset scrollTop.) The grab bar toggles it too.
-{const g=$('sgrid'),ed=$('ed'),grow=d=>{if(d>0)ed.classList.add('tall');else if(d<0&&g.scrollTop<=0)ed.classList.remove('tall');};let ty=null;
+// Bottom sheet: the panel follows the finger (drag on the grab bar, tabs or the sticker grid), then snaps open/closed.
+// In the grid, a swipe up grows the panel first and only scrolls once it is fully open; pulling down at the top shrinks it.
+// The polaroid is re-fitted to whatever room the stage has, so it never gets cut off (also on phones with tall browser bars).
+{const g=$('sgrid'),ed=$('ed'),pan=document.querySelector('#ed .epanel'),stage=document.querySelector('#ed .estage'),pol=document.querySelector('#ed .pol');
+const hMin=()=>Math.min(innerHeight*.30,250),hMax=()=>Math.min(innerHeight*.56,500);
+const fit=()=>{const h=stage.clientHeight-12;if(h<=0)return;const w=Math.max(90,Math.min(innerWidth*.84,420,h/1.13));pol.style.width=w+'px';pol.style.setProperty('--pw',w+'px');};
+new ResizeObserver(fit).observe(stage);addEventListener('resize',fit);
+let y0=0,h0=0,mode=null,lastY=0,lastT=0,v=0;
+ed.addEventListener('touchstart',e=>{if(e.touches.length!==1||!e.target.closest('.epanel,.etabs,.egrab'))return;
+  y0=lastY=e.touches[0].clientY;lastT=performance.now();h0=pan.getBoundingClientRect().height;mode='?';v=0;},{passive:true});
+ed.addEventListener('touchmove',e=>{if(!mode||e.touches.length!==1)return;const y=e.touches[0].clientY,dy=y0-y,now=performance.now();
+  v=(lastY-y)/Math.max(1,now-lastT);lastY=y;lastT=now;
+  if(mode==='?'){if(Math.abs(dy)<6)return;const inGrid=e.target.closest('.sgrid');
+    mode=!inGrid||(dy>0&&h0<hMax()-2)||(dy<0&&g.scrollTop<=0&&h0>hMin()+2)?'drag':'scroll';if(mode==='drag')pan.style.transition='none';}
+  if(mode!=='drag')return;e.preventDefault();pan.style.height=Math.max(hMin(),Math.min(hMax(),h0+dy))+'px';},{passive:false});
+const end=()=>{if(mode==='drag'){const h=pan.getBoundingClientRect().height,open=Math.abs(v)>.35?v>0:h>(hMin()+hMax())/2;
+  pan.style.transition='';ed.classList.toggle('tall',open);requestAnimationFrame(()=>{pan.style.height='';});}mode=null;};
+ed.addEventListener('touchend',end);ed.addEventListener('touchcancel',end);
+// mouse / trackpad
 g.addEventListener('scroll',()=>{if(g.scrollTop>12)ed.classList.add('tall');},{passive:true});
-g.addEventListener('wheel',e=>grow(e.deltaY),{passive:true});
-g.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;},{passive:true});
-g.addEventListener('touchmove',e=>{if(ty==null)return;const d=ty-e.touches[0].clientY;if(Math.abs(d)>18){grow(d);ty=null;}},{passive:true});}
+g.addEventListener('wheel',e=>{if(e.deltaY>0)ed.classList.add('tall');else if(g.scrollTop<=0)ed.classList.remove('tall');},{passive:true});}
 $('egrab').onclick=()=>$('ed').classList.toggle('tall');
 document.querySelector('.etabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));$('pStk').hidden=b.dataset.t!=='stk';$('pFil').hidden=b.dataset.t!=='fil';$('pFrm').hidden=b.dataset.t!=='frm';};
 // fast=true while the photo is being dragged/zoomed: filter at 1/3 size so it keeps up with the finger
@@ -5578,6 +5605,9 @@ $('iBless').value=S.bless;syncBless();
 $('iBless').oninput=e=>{S.bless=e.target.value.trim()||BLESS[0];syncBless()};
 chipRow('oHolo',HOLO,o=>S.holo===o.id,o=>{S.holo=o.id;$('miniH').className='mini c3m h-'+o.id;});
 [['tName','name'],['tSnow','snow'],['tMusic','music']].forEach(([id,k])=>$(id).onclick=e=>{S[k]=!S[k];e.target.classList.toggle('on',S[k]);});
+// screen typed text once the IME has committed it (not mid-composition), before the field's own handlers run
+document.addEventListener('input',e=>{const t=e.target;if(e.isComposing||!t||!['iTo','iFrom','iBless','wIn'].includes(t.id))return;
+  const c=clean(t.value);if(c!==t.value){t.value=c;toast('有些词不太合适，已换成 ♥',1800);}},true);
 $('iTo').addEventListener('input',drawPlaque);$('iFrom').addEventListener('input',drawPlaque);
 // mode cards with auto tour
 const KINDS=['tree','globe','santa'];let autoTour=true,tourT=null;
@@ -5801,9 +5831,9 @@ $('bAgain').onclick=e=>{e.stopPropagation();begin();};
 $('bSet').onclick=e=>{e.stopPropagation();hideCard(true);$('gcBtn').classList.remove('show');document.body.classList.remove('wall');wall=false;show(msg,false);show(ctrl,false);mode='idle';U.uA.value=0;U.uB.value=1.2;document.body.classList.add('making');showStep(0);camTargets();};
 $('bMusic').onclick=e=>{e.stopPropagation();if(playing)stopSong();else playSong();$('bMusic').classList.toggle('off',!playing);};
 $('bWall').onclick=e=>{e.stopPropagation();setWall(!wall);};
-$('bWish').onclick=e=>{e.stopPropagation();show($('wish'),true);setTimeout(()=>$('wIn').focus(),300);};
+$('bWish').onclick=e=>{e.stopPropagation();nextWishIdea();show($('wish'),true);setTimeout(()=>$('wIn').focus(),300);};
 $('wCancel').onclick=()=>show($('wish'),false);
-$('wForm').onsubmit=e=>{e.preventDefault();const v=$('wIn').value.trim()||'愿我们永远在一起';$('wIn').value='';show($('wish'),false);setTimeout(()=>makeWish(v),350);};
+$('wForm').onsubmit=e=>{e.preventDefault();const v=clean($('wIn').value.trim())||wishIdea;$('wIn').value='';show($('wish'),false);setTimeout(()=>makeWish(v),350);};
 // Screen-space particles for the lighter effects: hearts float up, confetti falls, flakes drift, stars burst.
 function particles(kind,x,y){const n={heart:16,star:22,flake:20,conf:46}[kind],cols=['#ff3b4e','#ffd24a','#3ddc84','#4fb8ff','#ff7ad1','#ffffff'];
   for(let i=0;i<n;i++){const el=document.createElement('i');el.className='pfx '+kind;
@@ -5903,6 +5933,7 @@ function setupAuthor(){
 }
 setupAuthor();
 async function receiveGift(gift){
+  gift.to=clean(gift.to);gift.from=clean(gift.from);gift.bless=clean(gift.bless);gift.stars=(gift.stars||[]).map(clean);
   clearTimeout(tourT);autoTour=false;
   document.body.classList.add('receiving');$('parcel').hidden=false;
   $('recipient').textContent='致 '+(gift.to||'特别的你');
