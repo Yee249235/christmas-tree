@@ -95,10 +95,21 @@ function endFilm(){
   filmTimers=[];clearTimeout(lp);$('countdown').hidden=true;
   document.body.classList.remove('rec');hideCard(true);show(layer,false);setWall(false);
   if(mode==='done')$('gcBtn').classList.add('show');
-  panel('filmDone','演示已结束');
+  fsOff();panel('filmDone','演示已结束');
 }
+// Fullscreen hides the address bar / phone status bar so a screen recording shows only the gift.
+// Not available on iPhone Safari (no element fullscreen) -> the button stays hidden there.
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const fsCan=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+function fsOn(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!fsCan||fsEl()||!f)return;
+  try{const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});}catch(e){}}
+function fsOff(){const f=document.exitFullscreen||document.webkitExitFullscreen;if(fsEl()&&f){try{const r=f.call(document);if(r&&r.catch)r.catch(()=>{});}catch(e){}}}
+const fsSync=()=>document.body.classList.toggle('fs',!!fsEl());
+document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
+$('bFull').hidden=!fsCan;
+$('bFull').onclick=e=>{e.stopPropagation();fsOn();toast('已全屏，可以开始录屏了；按返回键退出全屏',2400);};
 $('startFilm').onclick=()=>{
-  dialog.close();document.body.classList.add('rec');
+  fsOn();dialog.close();document.body.classList.add('rec');
   $('countdown').hidden=false;$('countdown').textContent='3';
   cue(1000,()=>$('countdown').textContent='2');cue(2000,()=>$('countdown').textContent='1');
   cue(3000,()=>{$('countdown').hidden=true;begin()});

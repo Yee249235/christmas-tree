@@ -198,6 +198,11 @@ input::placeholder{color:rgba(246,239,227,.32)}
 #hint{position:fixed;left:0;right:0;bottom:calc(86px + env(safe-area-inset-bottom));text-align:center;font-size:12px;letter-spacing:.15em;color:var(--mute);z-index:5;opacity:0;transition:opacity 1s;pointer-events:none}
 #hint.show{opacity:1}
 #ctrl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:6;opacity:0;pointer-events:none;transition:opacity 1s}
+/* fullscreen toggle (top-left, only next to the playback controls): hides the browser bars and phone status bar for clean screen recordings */
+#bFull{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top));z-index:7;height:34px;padding:0 12px;border-radius:17px;border:1px solid rgba(255,220,170,.35);background:rgba(16,19,40,.7);color:#ffe2a6;font-size:12px;letter-spacing:.08em;display:flex;align-items:center;gap:6px;opacity:0;pointer-events:none;transition:opacity 1s}
+#bFull svg{width:14px;height:14px}
+#ctrl.show~#bFull{opacity:1;pointer-events:auto}
+.rec #bFull,body.fs #bFull{opacity:0!important;pointer-events:none!important}
 #ctrl.show{opacity:1;pointer-events:auto}
 #ctrl button{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff}
 #ctrl button.off{opacity:.45}#ctrl button[hidden]{display:none}
@@ -293,6 +298,7 @@ input::placeholder{color:rgba(246,239,227,.32)}
   <button id="bAgain" aria-label="重播"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 102.3-5.6"/><path d="M4 4v4h4"/></svg></button>
   <button id="bSet" aria-label="修改"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 </div>
+<button id="bFull" hidden aria-label="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>全屏录屏</button>
 <div id="toast"></div>
 <div id="wish"><form id="wForm"><h2>许个愿</h2><p>写下愿望，它会变成一颗星，一直绕着 TA 转</p><input id="wIn" maxlength="20" placeholder="比如：明年也一起过圣诞"><div class="wb"><button type="button" id="wCancel">算了</button><button type="submit">许愿 ✦</button></div></form></div>
 
