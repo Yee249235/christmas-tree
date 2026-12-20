@@ -207,6 +207,13 @@ input::placeholder{color:rgba(246,239,227,.32)}
 #toast.show{opacity:1}
 .met{position:fixed;z-index:4;width:180px;height:2px;pointer-events:none;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(var(--glow),.6),#fff);transform:rotate(-35deg);filter:drop-shadow(0 0 6px #fff);animation:met 1.3s ease-in forwards}
 @keyframes met{from{translate:0 0;opacity:0}15%{opacity:1}to{translate:-60vw 42vw;opacity:0}}
+.pfx{position:fixed;left:0;top:0;z-index:8;pointer-events:none;line-height:1;will-change:transform,opacity;animation:pfx var(--d) cubic-bezier(.2,.7,.3,1) var(--w) both}
+@keyframes pfx{0%{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}12%{opacity:1}100%{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) + var(--dy))) scale(var(--s)) rotate(var(--r));opacity:0}}
+.pfx.heart{font-size:26px;color:#ff5a7a;text-shadow:0 0 10px rgba(255,90,122,.7)}
+.pfx.star{font-size:20px;color:#ffe08a;text-shadow:0 0 12px #ffcf5a}
+.pfx.flake{font-size:22px;color:#fff;text-shadow:0 0 8px #bfe4ff}
+.pfx.conf{width:8px;height:14px;border-radius:2px;animation-timing-function:cubic-bezier(.35,0,.65,1)}
+@media (prefers-reduced-motion:reduce){.pfx{display:none}}
 #wish{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .4s}
 #wish.show{opacity:1;pointer-events:auto}
 #wish form{width:min(86vw,360px);padding:26px 22px;border-radius:24px;background:rgba(20,18,36,.9);border:1px solid var(--line);text-align:center}
@@ -4728,7 +4735,8 @@ const TOPS=[{id:'star',name:'星星',svg:'<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1
  {id:'heart',name:'爱心',svg:'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z" fill="currentColor"/>'},
  {id:'flake',name:'雪花',svg:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>'},
  {id:'moon',name:'月亮',svg:'<path d="M20 14.5A8.5 8.5 0 119.5 4 7 7 0 0020 14.5z" fill="currentColor"/>'}];
-const FX=[{id:'wave',name:'光波'},{id:'fire',name:'烟花'},{id:'meteor',name:'流星雨'},{id:'mix',name:'随机惊喜'}];
+const FX=[{id:'wave',name:'光波'},{id:'fire',name:'烟花'},{id:'meteor',name:'流星雨'},{id:'heart',name:'爱心'},{id:'conf',name:'彩带'},{id:'flake',name:'雪花'},{id:'star',name:'星光'},{id:'mix',name:'随机惊喜'}];
+const FX_ALL=FX.filter(f=>f.id!=='mix').map(f=>f.id);
 const BLESS=["开心快乐，万事顺意", "愿你被这个世界温柔以待", "往后的每个圣诞都有我", "新的一年，所求皆如愿", "你是我今年最好的礼物", "今晚的雪，替我抱抱你", "全世界的星光都偏爱你", "以后的冬天，我都陪你过", "遇见你，是今年最好的事", "圣诞快乐，我的唯一", "天冷了，手给我", "谢谢你一直在我身边", "敬我们闪闪发光的友谊", "好运和快乐都分你一半", "愿你今年也闪闪发光", "愿你自由自在，不慌不忙", "平安喜乐，万事胜意", "愿你身体健康，笑口常开", "愿家人团圆，灯火可亲", "谢谢你一直把我照顾好", "无论多远，心都在家里", "新的一年，一切都会好起来", "愿你所求皆所愿，所行皆坦途", "愿你所到之处，皆是晴天", "愿你的冬天，有雪也有暖", "愿你的每一天都有小惊喜", "许下的愿望，都会被听见", "愿你的日子，甜过圣诞糖果", "愿你勇敢，也被温柔以待", "愿你眼里有光，心中有爱"];
 const BLESS_TAG=["如意", "温柔", "相伴", "新年", "心意", "想你", "偏爱", "陪你", "心动", "唯一", "暖手", "好友", "干杯", "好运", "发光", "自在", "平安", "健康", "团圆", "感谢", "想家", "新岁", "坦途", "晴天", "暖冬", "惊喜", "星愿", "甜甜", "勇敢", "有光"],BLESS_CAT=["通用", "恋人", "恋人", "新年", "恋人", "恋人", "恋人", "恋人", "恋人", "恋人", "恋人", "朋友", "朋友", "朋友", "朋友", "朋友", "家人", "家人", "家人", "家人", "家人", "新年", "新年", "新年", "新年", "新年", "通用", "通用", "通用", "通用"];
 const HOLO=[{id:'rainbow',name:'极光金箔'},{id:'star',name:'星尘闪粉'},{id:'snow',name:'冰晶雪花'}];
@@ -5753,10 +5761,20 @@ $('bWall').onclick=e=>{e.stopPropagation();setWall(!wall);};
 $('bWish').onclick=e=>{e.stopPropagation();show($('wish'),true);setTimeout(()=>$('wIn').focus(),300);};
 $('wCancel').onclick=()=>show($('wish'),false);
 $('wForm').onsubmit=e=>{e.preventDefault();const v=$('wIn').value.trim()||'愿我们永远在一起';$('wIn').value='';show($('wish'),false);setTimeout(()=>makeWish(v),350);};
-function demoFx(){let fx=S.fx;if(fx==='mix')fx=['wave','fire','meteor'][(Math.random()*3)|0];if(fx==='wave'){burstV=.9;wave=-6;}if(fx==='fire'){firework();setTimeout(firework,300);}if(fx==='meteor')meteors();chime();}
-function surprise(){let fx=S.fx;if(fx==='mix')fx=['wave','fire','meteor'][(Math.random()*3)|0];
+// Screen-space particles for the lighter effects: hearts float up, confetti falls, flakes drift, stars burst.
+function particles(kind,x,y){const n={heart:16,star:22,flake:20,conf:46}[kind],cols=['#ff3b4e','#ffd24a','#3ddc84','#4fb8ff','#ff7ad1','#ffffff'];
+  for(let i=0;i<n;i++){const el=document.createElement('i');el.className='pfx '+kind;
+    const a=Math.random()*Math.PI*2,sp=rnd(60,180);let dx=Math.cos(a)*sp,dy=Math.sin(a)*sp;
+    if(kind==='heart'){dx=rnd(-90,90);dy=-rnd(160,320);}if(kind==='conf'){dx=rnd(-170,170);dy=rnd(160,440);}if(kind==='flake'){dx=rnd(-130,130);dy=rnd(40,230);}
+    el.textContent={heart:'\u2665\uFE0E',star:'\u2726',flake:'\u2745',conf:''}[kind];if(kind==='conf')el.style.background=cols[i%cols.length];
+    el.style.cssText+=`;--x:${x}px;--y:${y}px;--dx:${dx}px;--dy:${dy}px;--s:${rnd(.7,1.4)};--r:${rnd(-540,540)}deg;--d:${rnd(1.2,2.2)}s;--w:${rnd(0,.25)}s`;
+    document.body.appendChild(el);setTimeout(()=>el.remove(),2700);}}
+function runFx(fx,x,y,big){if(fx==='mix')fx=FX_ALL[(Math.random()*FX_ALL.length)|0];
+  if(fx==='wave'){burstV=.9;wave=-6;}else if(fx==='fire'){firework();setTimeout(firework,big?350:300);if(big&&Math.random()<.6)setTimeout(firework,700);}else if(fx==='meteor')meteors();else particles(fx,x,y);}
+function demoFx(){runFx(S.fx,innerWidth/2,innerHeight*.28,false);chime();}
+function surprise(e){const x=e&&e.clientX!=null?e.clientX:innerWidth/2,y=e&&e.clientY!=null?e.clientY:innerHeight*.45;
   if(S.kind==='globe')shake(.9);if(S.kind==='santa'){U.uNose.value=2.5;armBoost=1;}
-  if(fx==='wave'){burstV=.9;wave=-6;}if(fx==='fire'){firework();setTimeout(firework,350);if(Math.random()<.6)setTimeout(firework,700);}if(fx==='meteor')meteors();
+  runFx(S.fx,x,y,true);
   chime();bless.textContent=nextBless();show(bless,true);clearTimeout(bless._t);bless._t=setTimeout(()=>show(bless,false),2600);}
 let armBoost=0;
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
@@ -5766,7 +5784,7 @@ function pick(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
 function tap(e){if(mode!=='done')return;const h=pick(e);
   if(h&&h.type==='photo'){if(wall)openCard(h.i);else setWall(true);return;}
   if(h&&h.type==='wish'){toast('✦ '+h.w.text,2400);burstAt(h.w.star.position,80,2.5);chime();return;}
-  if(wall){setWall(false);return;}surprise();}
+  if(wall){setWall(false);return;}surprise(e);}
 canvas.addEventListener('pointerdown',e=>{drag=true;turned=false;lastX=downX=e.clientX;downY=e.clientY;downT=lastMoveT=performance.now();if(canTurn())spinW=0;});
 addEventListener('pointermove',e=>{if(!drag)return;const now=performance.now(),dx=e.clientX-lastX;lastX=e.clientX;
   if(!turned&&Math.abs(e.clientX-downX)>8&&Math.abs(e.clientX-downX)>Math.abs(e.clientY-downY))turned=true;
