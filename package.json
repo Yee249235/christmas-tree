@@ -1,0 +1,8 @@
+{
+  "name": "christmas-tree-gift",
+  "version": "1.0.0",
+  "private": true,
+  "description": "专属圣诞树：粒子圣诞树 / 水晶球 / 圣诞老人与麋鹿 + 拍立得相机 + 贴纸 + 3D贺卡，单文件 HTML",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "three": "0.147.0" }
+}
