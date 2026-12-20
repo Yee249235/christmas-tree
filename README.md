@@ -1,9 +1,11 @@
 # 专属圣诞树 · Christmas Gift Page
 
-一个单文件 HTML 的圣诞祝福网页，用来做「网盘拉新」的引流资源：用户输入 TA 的名字、放进合照，生成一份会发光的圣诞礼物，可直接录屏发短视频。
+一个单文件 HTML 的圣诞祝福网页，用来做**网盘拉新**的资源包：录效果视频引流 → 群里发网盘链接 → 用户下载这个 html 自己做。
 
-- **在线版**：开启 GitHub Pages 后访问 `https://<你的用户名>.github.io/<仓库名>/`
-- **成品文件**：`docs/index.html`（约 2 MB，所有资源已内嵌，可离线双击打开）
+> **接手请先读 [HANDOFF.md](HANDOFF.md)**：项目目标是网盘分发（本地离线打开），不是做网站。
+
+- **成品文件（放进网盘的主文件）**：`docs/index.html`（约 2 MB，所有资源已内嵌，可离线双击打开）
+- 在线版（可选补充）：开启 GitHub Pages 后访问 `https://<用户名>.github.io/<仓库名>/`
 
 ## 功能
 
@@ -46,7 +48,7 @@ npm run build      # 生成 docs/index.html
 
 改动后在本地用 `npx serve docs` 打开（相机必须在 https 或 localhost 下才能用）。
 
-## 部署（GitHub Pages）
+## 可选：在线版（GitHub Pages）
 
 仓库 Settings → Pages → Source 选 `Deploy from a branch`，Branch 选 `main`，目录选 `/docs`，保存。几分钟后即可通过 https 链接访问，**手机打开就能直接调用摄像头**。
 
