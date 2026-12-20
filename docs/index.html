@@ -478,8 +478,13 @@ input::placeholder{color:rgba(246,239,227,.32)}
 .etop button{height:38px;padding:0 16px;border-radius:19px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px}
 .etop button.pri{border:0;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#2a1400;font-weight:700}
 .etop b{font-family:var(--serif);font-size:16px;letter-spacing:.3em}
-.estage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px}
-.pol{background:#fbf8f2;padding:4.5% 4.5% 16%;box-shadow:0 20px 50px rgba(0,0,0,.55);position:relative;width:min(84vw,44vh,420px)}
+.estage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px;overflow:hidden}
+.pol{background:#fbf8f2;padding:4.5% 4.5% 16%;box-shadow:0 20px 50px rgba(0,0,0,.55);position:relative;width:min(84vw,44vh,420px);transition:width .3s ease}
+#ed.tall .pol{width:min(50vw,17vh,200px)}
+#ed.tall .pol .cap{font-size:clamp(13px,3.6vw,17px);white-space:nowrap}
+.ebox canvas{touch-action:none;cursor:grab}
+.egrab{display:block;width:100%;height:18px;border:0;background:none;cursor:pointer;position:relative}
+.egrab::before{content:"";position:absolute;left:50%;top:7px;width:42px;height:4px;margin-left:-21px;border-radius:2px;background:rgba(255,255,255,.28)}
 .pol .cap{position:absolute;left:0;right:0;bottom:3.5%;text-align:center;font-family:"GV",cursive;font-size:clamp(22px,6.5vw,30px);color:#3a2a20}
 .ebox{position:relative;aspect-ratio:1;overflow:hidden;touch-action:none;background:#222}
 .ebox canvas{width:100%;height:100%;display:block}
@@ -493,22 +498,24 @@ input::placeholder{color:rgba(246,239,227,.32)}
 .etabs{display:flex;justify-content:center;gap:28px;padding:6px 0 4px}
 .etabs button{background:none;border:0;color:var(--mute);font-size:14px;letter-spacing:.2em;padding:6px 0;border-bottom:2px solid transparent}
 .etabs button.on{color:var(--ink);border-color:var(--acc)}
-.epanel{height:min(30vh,250px);padding:6px 14px calc(10px + env(safe-area-inset-bottom))}
+.epanel{height:min(30vh,250px);padding:6px 14px calc(10px + env(safe-area-inset-bottom));transition:height .3s ease}
+#ed.tall .epanel{height:min(56vh,500px)}
 .fil{display:flex;gap:12px;overflow-x:auto;padding:6px 2px;scrollbar-width:none}
 .fil button{flex:none;background:none;border:0;color:var(--mute);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .fil canvas{width:64px;height:64px;border-radius:10px;border:2px solid transparent}
 #eFrame .fth{color:var(--mute)}#eFrame .fth.on{color:var(--ink)}
 .fil button.on{color:var(--ink)}.fil button.on canvas{border-color:var(--acc)}
 .scat{display:flex;gap:8px;margin-bottom:8px}
-.sgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;height:calc(100% - 50px);overflow-y:auto;scrollbar-width:none}
+.sgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-content:start;gap:8px;height:calc(100% - 50px);overflow-y:auto;scrollbar-width:none}
 .sgrid button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);padding:6px;display:flex;align-items:center;justify-content:center}
 .sgrid img{max-width:100%;max-height:100%}
-.ehint{text-align:center;font-size:11px;color:var(--mute);letter-spacing:.1em;padding-bottom:2px}
+.ehint{text-align:center;font-size:12px;color:var(--ink);opacity:.72;letter-spacing:.06em;padding:2px 12px 6px}
 </style>
 <div id="ed">
   <div class="etop"><button id="edX">取消</button><b>装扮照片</b><button class="pri" id="edOk">完成</button></div>
+  <div class="ehint">拖照片调位置 · 双指放大 · 点贴纸可移动旋转</div>
   <div class="estage"><div class="pol"><div class="ebox" id="ebox"><canvas id="ecv" width="720" height="720"></canvas></div><div class="cap">Merry Christmas</div></div></div>
-  <div class="ehint">拖动移动 · 双指缩放旋转 · 拖蓝色圆点也能缩放旋转</div>
+  <button class="egrab" id="egrab" aria-label="展开或收起贴纸面板"></button>
   <div class="etabs"><button class="on" data-t="stk">贴纸</button><button data-t="frm">相框</button><button data-t="fil">滤镜</button></div>
   <div class="epanel"><div id="pStk"><div class="scat" id="scat"></div><div class="sgrid" id="sgrid"></div></div><div id="pFil" hidden><div class="fil" id="fil"></div></div><div id="pFrm" hidden><div class="frames" id="eFrame" style="margin-top:4px"></div><div class="row" style="margin-top:10px"><button class="chip" id="eDate">日期戳 '26 12 25</button></div></div></div>
 </div>
@@ -5191,9 +5198,13 @@ const FILTERS=[
  {id:'cool',name:'冷调胶片',fade:.12,warm:-.07,sat:.85,con:.92,tintG:.02,vig:.32,grain:11},
  {id:'mono',name:'黑白',mono:1,fade:.07,con:1.12,vig:.35,grain:12},
  {id:'pink',name:'粉雾',fade:.13,warm:.02,sat:.86,bri:1.06,pink:.06,vig:.22,grain:6}];
-function sqCrop(src,size){const c=document.createElement('canvas');c.width=c.height=size;const s=Math.min(src.width,src.height);c.getContext('2d').drawImage(src,(src.width-s)/2,(src.height-s)/2,s,s,0,0,size,size);return c;}
-function applyFilter(src,id,size){
-  const c=sqCrop(src,size),F=FILTERS.find(f=>f.id===id)||FILTERS[1];if(F.id==='none')return c;
+// crop: {z:zoom>=1, x,y in [-1,1]} picks which square of the photo is shown (default: centred, whole short side)
+function cropRect(src,crop){const w=src.width,h=src.height,z=crop&&crop.z||1,s=Math.min(w,h)/z;
+  const y=crop?crop.y:(h>w*1.15?-.55:0); // portraits: faces sit in the upper part, so default the square higher
+  return{s,sx:w/2+(crop?crop.x:0)*(w-s)/2-s/2,sy:h/2+y*(h-s)/2-s/2};}
+function sqCrop(src,size,crop){const c=document.createElement('canvas');c.width=c.height=size;const r=cropRect(src,crop);c.getContext('2d').drawImage(src,r.sx,r.sy,r.s,r.s,0,0,size,size);return c;}
+function applyFilter(src,id,size,crop){
+  const c=sqCrop(src,size,crop),F=FILTERS.find(f=>f.id===id)||FILTERS[1];if(F.id==='none')return c;
   const g=c.getContext('2d'),im=g.getImageData(0,0,size,size),d=im.data,m=F.mat,mx=F.mix||1,half=size/2;
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){const k=(y*size+x)*4;let r=d[k]/255,gg=d[k+1]/255,b=d[k+2]/255;
     if(m){const r2=m[0]*r+m[1]*gg+m[2]*b,g2=m[3]*r+m[4]*gg+m[5]*b,b2=m[6]*r+m[7]*gg+m[8]*b;r+=(r2-r)*mx;gg+=(g2-gg)*mx;b+=(b2-b)*mx;}
@@ -5299,7 +5310,7 @@ function renderFrameThumbs(box,cur,src,onPick){
 $('tinyGift').querySelector('img').src=STICKERS.find(s=>s.c==='礼物').d;
 const stkImgs=STICKERS.map(s=>{const im=new Image();im.src=s.d;return im;});
 function renderDec(ph){
-  const c=applyFilter(ph.orig,ph.filter,720),g=c.getContext('2d');drawFrame(g,720,1.3,ph.frame);if(ph.date)drawDate(g,720);
+  const c=applyFilter(ph.orig,ph.filter,720,ph.crop),g=c.getContext('2d');drawFrame(g,720,1.3,ph.frame);if(ph.date)drawDate(g,720);
   ph.stk.forEach(s=>{const im=stkImgs[s.i],w=s.w*720,h=w*STICKERS[s.i].h/STICKERS[s.i].w;g.save();g.translate(s.x*720,s.y*720);g.rotate(s.r);g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=10;g.shadowOffsetY=5;g.drawImage(im,-w/2,-h/2,w,h);g.restore();});
   ph.dec=c;return c;
 }
@@ -5470,12 +5481,21 @@ const CATS=['圣诞','礼物','甜品'];let curCat='圣诞';
 function renderCats(){$('scat').innerHTML=CATS.map(c=>`<button class="chip${c===curCat?' on':''}" data-c="${c}">${c}</button>`).join('');
   $('sgrid').innerHTML=STICKERS.map((s,i)=>s.c===curCat?`<button data-s="${i}"><img src="${s.d}" alt=""></button>`:'').join('');}
 $('scat').onclick=e=>{const b=e.target.closest('[data-c]');if(b){curCat=b.dataset.c;renderCats();}};
-$('sgrid').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const i=+b.dataset.s;edState.stk.push({i,x:edState.stk.length%2?.81:.19,y:edState.stk.length%4<2?.78:.21,w:.27,r:rnd(-.2,.2)});drawStk();select(edState.stk.length-1);};
+$('sgrid').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const i=+b.dataset.s;edState.stk.push({i,x:edState.stk.length%2?.81:.19,y:edState.stk.length%4<2?.78:.21,w:.27,r:rnd(-.2,.2)});drawStk();select(edState.stk.length-1);$('ed').classList.remove('tall');};
+// Swiping up / scrolling down in the sticker grid grows the panel; pulling down while already at the top shrinks it.
+// (No shrink on scrollTop==0 by itself: growing the panel can make the grid fit and reset scrollTop.) The grab bar toggles it too.
+{const g=$('sgrid'),ed=$('ed'),grow=d=>{if(d>0)ed.classList.add('tall');else if(d<0&&g.scrollTop<=0)ed.classList.remove('tall');};let ty=null;
+g.addEventListener('scroll',()=>{if(g.scrollTop>12)ed.classList.add('tall');},{passive:true});
+g.addEventListener('wheel',e=>grow(e.deltaY),{passive:true});
+g.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;},{passive:true});
+g.addEventListener('touchmove',e=>{if(ty==null)return;const d=ty-e.touches[0].clientY;if(Math.abs(d)>18){grow(d);ty=null;}},{passive:true});}
+$('egrab').onclick=()=>$('ed').classList.toggle('tall');
 document.querySelector('.etabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));$('pStk').hidden=b.dataset.t!=='stk';$('pFil').hidden=b.dataset.t!=='fil';$('pFrm').hidden=b.dataset.t!=='frm';};
-function drawBase(){const c=applyFilter(edState.orig,edState.filter,720),g=c.getContext('2d');drawFrame(g,720,1.3,edState.frame);if(edState.date)drawDate(g,720);$('ecv').getContext('2d').drawImage(c,0,0);}
+// fast=true while the photo is being dragged/zoomed: filter at 1/3 size so it keeps up with the finger
+function drawBase(fast){const g=$('ecv').getContext('2d'),c=applyFilter(edState.orig,edState.filter,fast?240:720,edState.crop);g.clearRect(0,0,720,720);g.drawImage(c,0,0,720,720);drawFrame(g,720,1.3,edState.frame);if(edState.date)drawDate(g,720);}
 function syncEdFrame(){renderFrameThumbs($('eFrame'),edState.frame,edState.orig,f=>{edState.frame=f;syncEdFrame();drawBase();});$('eDate').classList.toggle('on',edState.date);}
 $('eDate').onclick=()=>{edState.date=!edState.date;syncEdFrame();drawBase();};
-function drawFilters(){const small=sqCrop(edState.orig,128);
+function drawFilters(){const small=sqCrop(edState.orig,128,edState.crop);
   $('fil').innerHTML=FILTERS.map(f=>`<button data-f="${f.id}" class="${f.id===edState.filter?'on':''}"><canvas width="128" height="128"></canvas>${f.name}</button>`).join('');
   [...$('fil').querySelectorAll('canvas')].forEach((c,i)=>c.getContext('2d').drawImage(applyFilter(small,FILTERS[i].id,128),0,0));}
 $('fil').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;edState.filter=b.dataset.f;[...$('fil').children].forEach(x=>x.classList.toggle('on',x===b));drawBase();};
@@ -5484,15 +5504,17 @@ function drawStk(){[...ebox.querySelectorAll('.stk')].forEach(n=>n.remove());
   if(sel!=null)select(sel);}
 function place(d,s){d.style.left=s.x*100+'%';d.style.top=s.y*100+'%';d.style.width=s.w*100+'%';d.style.setProperty('--r',s.r+'rad');}
 function select(i){sel=i;[...ebox.querySelectorAll('.stk')].forEach(n=>n.classList.toggle('sel',+n.dataset.i===i));}
-function openEditor(i,tab="stk"){focusPhoto=i;quickTools();edI=i;const p=S.photos[i];edState={orig:p.orig,filter:p.filter,frame:p.frame||'none',date:!!p.date,stk:p.stk.map(s=>({...s}))};sel=null;syncEdFrame();drawBase();drawFilters();editTab(tab);drawStk();$('ed').classList.add('show');}
+function openEditor(i,tab="stk"){focusPhoto=i;quickTools();edI=i;const p=S.photos[i];edState={orig:p.orig,filter:p.filter,frame:p.frame||'none',date:!!p.date,crop:{...(p.crop||{z:1,x:0,y:p.orig.height>p.orig.width*1.15?-.55:0})},stk:p.stk.map(s=>({...s}))};$('ed').classList.remove('tall');sel=null;syncEdFrame();drawBase();drawFilters();editTab(tab);drawStk();$('ed').classList.add('show');}
 $('edX').onclick=()=>$('ed').classList.remove('show');
-$('edOk').onclick=()=>{const p=S.photos[edI];p.filter=edState.filter;p.stk=edState.stk;p.frame=edState.frame;p.date=edState.date;renderDec(p);$('ed').classList.remove('show');rebuildPhotos();};
+$('edOk').onclick=()=>{const p=S.photos[edI];p.filter=edState.filter;p.stk=edState.stk;p.frame=edState.frame;p.date=edState.date;p.crop=edState.crop;renderDec(p);$('ed').classList.remove('show');rebuildPhotos();};
 // gestures
 const ptrs=new Map();let gs=null;
 ebox.addEventListener('pointerdown',e=>{
   const r=ebox.getBoundingClientRect(),el=e.target.closest('.stk');
   if(e.target.classList.contains('del')){edState.stk.splice(+el.dataset.i,1);sel=null;drawStk();return;}
-  if(!el){if(ptrs.size===0)select(null);if(sel==null)return;}
+  if(!el&&(ptrs.size===0||(gs&&gs.type==='photo'))){ // drag / pinch the photo itself inside the frame
+    if(ptrs.size===0)select(null);ebox.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});photoStart();return;}
+  if(!el){if(sel==null)return;}
   const i=el?+el.dataset.i:sel;if(i==null)return;select(i);
   ebox.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});
   const s=edState.stk[i];
@@ -5500,14 +5522,24 @@ ebox.addEventListener('pointerdown',e=>{
   if(ptrs.size===1)gs={type:'drag',i,s0:{...s},p0:{...ptrs.get(e.pointerId)}};
   else if(ptrs.size===2){const [a,b]=[...ptrs.values()];gs={type:'pinch',i,s0:{...s},d0:Math.hypot(b.x-a.x,b.y-a.y),a0:Math.atan2(b.y-a.y,b.x-a.x),c0:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};}
 });
+function photoStart(){const p=[...ptrs.values()];gs={type:'photo',c0:{...edState.crop},m0:{x:p.reduce((a,v)=>a+v.x,0)/p.length,y:p.reduce((a,v)=>a+v.y,0)/p.length},d0:p.length>1?Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y):0};}
+let photoRAF=0,photoFull=0;
+function setCrop(z,cx,cy){const o=edState.orig,w=o.width,h=o.height;z=Math.max(1,Math.min(4,z));const s=Math.min(w,h)/z;
+  const k=(v,len)=>len-s<1?0:Math.max(-1,Math.min(1,(v-len/2)/((len-s)/2)));edState.crop={z,x:k(cx,w),y:k(cy,h)};
+  if(!photoRAF)photoRAF=requestAnimationFrame(()=>{photoRAF=0;drawBase(true);});clearTimeout(photoFull);photoFull=setTimeout(()=>drawBase(false),260);}
+function photoMove(){const p=[...ptrs.values()],m={x:p.reduce((a,v)=>a+v.x,0)/p.length,y:p.reduce((a,v)=>a+v.y,0)/p.length},o=edState.orig,c0=gs.c0;
+  const z=p.length>1&&gs.d0?c0.z*Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y)/gs.d0:c0.z,r0=cropRect(o,c0),s=Math.min(o.width,o.height)/Math.max(1,Math.min(4,z));
+  setCrop(z,r0.sx+r0.s/2-(m.x-gs.m0.x)*s,r0.sy+r0.s/2-(m.y-gs.m0.y)*s);}
+ebox.addEventListener('wheel',e=>{e.preventDefault();const o=edState.orig,r=cropRect(o,edState.crop);setCrop(edState.crop.z*(e.deltaY<0?1.08:1/1.08),r.sx+r.s/2,r.sy+r.s/2);},{passive:false});
 ebox.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!gs)return;const r=ebox.getBoundingClientRect();ptrs.set(e.pointerId,{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height});
+  if(gs.type==='photo'){photoMove();return;}
   const s=edState.stk[gs.i],o=gs.s0;if(!s)return;
   if(gs.type==='drag'){const p=ptrs.get(e.pointerId);s.x=o.x+p.x-gs.p0.x;s.y=o.y+p.y-gs.p0.y;}
   else if(gs.type==='rot'){const p=ptrs.get(e.pointerId),a=Math.atan2(p.y-o.y,p.x-o.x),d=Math.hypot(p.y-o.y,p.x-o.x);s.r=o.r+a-gs.a0;s.w=Math.max(.08,Math.min(1.4,o.w*d/gs.d0));}
   else if(gs.type==='pinch'&&ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.hypot(b.x-a.x,b.y-a.y),an=Math.atan2(b.y-a.y,b.x-a.x),c={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
     s.w=Math.max(.08,Math.min(1.4,o.w*d/gs.d0));s.r=o.r+an-gs.a0;s.x=o.x+c.x-gs.c0.x;s.y=o.y+c.y-gs.c0.y;}
   const d=ebox.querySelector(`.stk[data-i="${gs.i}"]`);if(d)place(d,s);});
-const endP=e=>{ptrs.delete(e.pointerId);if(ptrs.size===0)gs=null;else if(gs&&gs.type==='pinch'){const [p]=[...ptrs.values()];gs={type:'drag',i:gs.i,s0:{...edState.stk[gs.i]},p0:{...p}};}};
+const endP=e=>{ptrs.delete(e.pointerId);if(gs&&gs.type==='photo'){if(ptrs.size)photoStart();else{gs=null;clearTimeout(photoFull);drawBase(false);}return;}if(ptrs.size===0)gs=null;else if(gs&&gs.type==='pinch'){const [p]=[...ptrs.values()];gs={type:'drag',i:gs.i,s0:{...edState.stk[gs.i]},p0:{...p}};}};
 ebox.addEventListener('pointerup',endP);ebox.addEventListener('pointercancel',endP);
 
 /* ================= home & steps ================= */
