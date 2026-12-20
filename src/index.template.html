@@ -1119,7 +1119,8 @@ $('modes').onclick=e=>{const b=e.target.closest('[data-k]');if(b)pickKind(b.data
 let step=0;const STEPT=['写给 TA','放进你们的照片','挑一个样子'];
 function showStep(n){
   const effects=$('oHolo').parentElement;
-  effects.style.display=effects.previousElementSibling.style.display=S.photos.length?'':'none';
+  // Always offer the flash-card finish; without photos just say when it applies.
+  effects.previousElementSibling.textContent=S.photos.length?'照片闪卡 · 拖动时的光效':'照片闪卡 · 放了照片才会生成';
   step=n;$('stepNo').textContent=`STEP ${n+1} / 3`;$('stepT').textContent=STEPT[n];[...$('sdots').children].forEach((d,i)=>d.classList.toggle('on',i===n));
   document.querySelectorAll('.page').forEach(p=>{const k=+p.dataset.p;p.style.transform=`translateX(${(k-n)*104}%)`;p.style.opacity=k===n?1:0;p.style.pointerEvents=k===n?'auto':'none';});
   $('prevB').hidden=!n;$('previewCard').hidden=n!==0;
