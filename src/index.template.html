@@ -560,7 +560,9 @@ function camTargets(){
   const b=BOUNDS[S.kind],k=KIND[S.kind],H=innerHeight;let r;
   if(mode==='scatter'||mode==='text'){const m=innerWidth/innerHeight<.7?1:.78;cam.tDist=30*m;cam.tLook=2.2;cam.tDy=.2;return;}
   if(mode==='idle'){const making=document.body.classList.contains('making'),sh=making?($('steps').offsetHeight||H*.5)/H:.33;r=making?fitRegion(.03,1-sh-.01,b):fitRegion(.17,Math.max(.4,document.querySelector('.hb').getBoundingClientRect().top/H-.015),b);cam.tDy=0;}
-  else{r=fitRegion(.17,.88,b);cam.tDy=S.kind==='globe'?1.5:.3;}
+  else{ // keep the whole model (incl. the globe's base lettering) above the bottom bar and the 「看月光…」 pill and the hint line above it; recordings hide both, so use the full height there
+    const rec=document.body.classList.contains('rec'),ct=$('ctrl').getBoundingClientRect().top,bot=rec||!ct?.88:Math.min(.88,Math.max(.55,(ct-86)/H));
+    r=fitRegion(rec?.17:.14,bot,b);cam.tDy=S.kind==='globe'?1.5:.3;}
   cam.tDist=r.dist;cam.tLook=r.look;}
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camTargets();}
 

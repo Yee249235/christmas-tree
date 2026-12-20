@@ -93,7 +93,7 @@ function cue(ms,fn){filmTimers.push(setTimeout(()=>{if(document.body.classList.c
 function endFilm(){
   for(const id of filmTimers)clearTimeout(id);
   filmTimers=[];clearTimeout(lp);$('countdown').hidden=true;
-  document.body.classList.remove('rec');hideCard(true);show(layer,false);setWall(false);
+  document.body.classList.remove('rec');camTargets();hideCard(true);show(layer,false);setWall(false);
   if(mode==='done')$('gcBtn').classList.add('show');
   fsOff();panel('filmDone','演示已结束');
 }
@@ -109,7 +109,7 @@ document.addEventListener('fullscreenchange',fsSync);document.addEventListener('
 $('bFull').hidden=!fsCan;
 $('bFull').onclick=e=>{e.stopPropagation();fsOn();toast('已全屏，可以开始录屏了；按返回键退出全屏',2400);};
 $('startFilm').onclick=()=>{
-  fsOn();dialog.close();document.body.classList.add('rec');
+  fsOn();dialog.close();document.body.classList.add('rec');camTargets();
   $('countdown').hidden=false;$('countdown').textContent='3';
   cue(1000,()=>$('countdown').textContent='2');cue(2000,()=>$('countdown').textContent='1');
   cue(3000,()=>{$('countdown').hidden=true;begin()});
