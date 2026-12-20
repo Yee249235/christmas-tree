@@ -58,6 +58,7 @@ function setupAuthor(){
 }
 setupAuthor();
 async function receiveGift(gift){
+  gift.to=clean(gift.to);gift.from=clean(gift.from);gift.bless=clean(gift.bless);gift.stars=(gift.stars||[]).map(clean);
   clearTimeout(tourT);autoTour=false;
   document.body.classList.add('receiving');$('parcel').hidden=false;
   $('recipient').textContent='致 '+(gift.to||'特别的你');
