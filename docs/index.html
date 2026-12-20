@@ -154,7 +154,7 @@ input::placeholder{color:rgba(246,239,227,.32)}
         <div id="blessTabs" role="tablist" aria-label="祝福分类"></div>
         <div id="oBless" role="listbox" aria-label="30 句祝福"></div></div>
       <input type="text" id="iBless" aria-label="贺卡祝福语" maxlength="24" placeholder="写下你的祝福，留空使用第一句">
-      <div id="paperChoices" role="group" aria-label="信纸配色"><span>信纸</span><button data-paper="red" aria-pressed="true">暖金</button><button data-paper="pine" aria-pressed="false">松绿</button><button data-paper="blue" aria-pressed="false">冰蓝</button></div>
+      <div id="paperChoices" role="group" aria-label="信纸配色"><span>信纸</span><button data-paper="red" aria-pressed="true">暖金</button><button data-paper="pine" aria-pressed="false">松绿</button><button data-paper="blue" aria-pressed="false">冰蓝</button><button data-paper="rose" aria-pressed="false">樱粉</button><button data-paper="snow" aria-pressed="false">雪白</button><button data-paper="violet" aria-pressed="false">星紫</button><button data-paper="latte" aria-pressed="false">奶咖</button></div>
     </div>
     <div class="page" data-p="1">
       <div class="lab"><span>你们的照片</span><span id="pCount">最多 5 张 · 可跳过</span></div>
@@ -278,18 +278,27 @@ input::placeholder{color:rgba(246,239,227,.32)}
 
 #gcw:not(.show){transition:opacity .23s}
 #gcw .gc-sign,#gcw .gc-date{padding-left:17%}
-#paperChoices{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:var(--mute)}
-#paperChoices button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:22px;min-height:36px}
+#paperChoices{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;color:var(--mute);overflow-x:auto;scrollbar-width:none}
+#paperChoices span{flex:none}
+#paperChoices button{display:flex;align-items:center;justify-content:center;gap:6px;flex:none;padding:0 12px;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:22px;min-height:36px}
 #paperChoices button::before{content:"";width:13px;height:13px;border-radius:50%;background:#f4ce8c}
 #paperChoices [data-paper=pine]::before{background:#81bb9d}
 #paperChoices [data-paper=blue]::before{background:#99c4e6}
+#paperChoices [data-paper=rose]::before{background:#f2a7bb}
+#paperChoices [data-paper=snow]::before{background:#eef2f7;box-shadow:inset 0 0 0 1px #9fb0c4}
+#paperChoices [data-paper=violet]::before{background:#b9a3ea}
+#paperChoices [data-paper=latte]::before{background:#d6b08a}
 #paperChoices [aria-pressed=true]{border-color:var(--line);background:#ffffff0c}
 #gcw[data-paper=pine]{--paper:#daebdc;--seal:#174c3b;--shine:#387a5f}
 #gcw[data-paper=blue]{--paper:#d8e6f6;--seal:#173462;--shine:#4675ab}
-#gcw:is([data-paper=pine],[data-paper=blue]) .gc-front{background:radial-gradient(circle at 30% 20%,var(--shine),var(--seal))}
-#gcw:is([data-paper=pine],[data-paper=blue]) .gc-back{background:var(--paper)}
-#gcw:is([data-paper=pine],[data-paper=blue]) .gc-page{background:linear-gradient(100deg,var(--paper),#fffdf8 42%,var(--paper))}
-#gcw:is([data-paper=pine],[data-paper=blue]) :is(.gb-note,.gc-to){color:var(--seal)}
+#gcw[data-paper=rose]{--paper:#f8e1e7;--seal:#8e2a4a;--shine:#d0607f}
+#gcw[data-paper=snow]{--paper:#f1f4f8;--seal:#4f5f75;--shine:#94a7bd}
+#gcw[data-paper=violet]{--paper:#e6def5;--seal:#3b2a6b;--shine:#7a5fc0}
+#gcw[data-paper=latte]{--paper:#efe3d2;--seal:#5a3a24;--shine:#a0714a}
+#gcw:is([data-paper=pine],[data-paper=blue],[data-paper=rose],[data-paper=snow],[data-paper=violet],[data-paper=latte]) .gc-front{background:radial-gradient(circle at 30% 20%,var(--shine),var(--seal))}
+#gcw:is([data-paper=pine],[data-paper=blue],[data-paper=rose],[data-paper=snow],[data-paper=violet],[data-paper=latte]) .gc-back{background:var(--paper)}
+#gcw:is([data-paper=pine],[data-paper=blue],[data-paper=rose],[data-paper=snow],[data-paper=violet],[data-paper=latte]) .gc-page{background:linear-gradient(100deg,var(--paper),#fffdf8 42%,var(--paper))}
+#gcw:is([data-paper=pine],[data-paper=blue],[data-paper=rose],[data-paper=snow],[data-paper=violet],[data-paper=latte]) :is(.gb-note,.gc-to){color:var(--seal)}
 #gcw .ln{text-wrap:balance}
 #gcw .gc-body{margin-bottom:.28em}
 #steps #thumbs{gap:8px;padding:8px 5px 5px}
