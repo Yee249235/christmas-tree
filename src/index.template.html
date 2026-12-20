@@ -151,7 +151,8 @@ input::placeholder{color:rgba(246,239,227,.32)}
       <div class="r2"><input type="text" id="iTo" maxlength="8" placeholder="送给谁"><input type="text" id="iFrom" maxlength="8" placeholder="你的名字（可不填）"></div>
       <div class="lab"><span>选一句祝福，或直接改写</span><span id="wordCount"></span></div>
       <div class="bpick" id="blessPick"><button type="button" id="blessBtn" aria-haspopup="listbox" aria-expanded="false"><span id="blessNow"></span><i aria-hidden="true">▾</i></button>
-        <div id="oBless" role="listbox" aria-label="五种祝福"></div></div>
+        <div id="blessTabs" role="tablist" aria-label="祝福分类"></div>
+        <div id="oBless" role="listbox" aria-label="30 句祝福"></div></div>
       <input type="text" id="iBless" aria-label="贺卡祝福语" maxlength="24" placeholder="写下你的祝福，留空使用第一句">
       <div id="paperChoices" role="group" aria-label="信纸配色"><span>信纸</span><button data-paper="red" aria-pressed="true">暖金</button><button data-paper="pine" aria-pressed="false">松绿</button><button data-paper="blue" aria-pressed="false">冰蓝</button></div>
     </div>
@@ -493,7 +494,8 @@ const TOPS=[{id:'star',name:'星星',svg:'<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1
  {id:'flake',name:'雪花',svg:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>'},
  {id:'moon',name:'月亮',svg:'<path d="M20 14.5A8.5 8.5 0 119.5 4 7 7 0 0020 14.5z" fill="currentColor"/>'}];
 const FX=[{id:'wave',name:'光波'},{id:'fire',name:'烟花'},{id:'meteor',name:'流星雨'},{id:'mix',name:'随机惊喜'}];
-const BLESS=['开心快乐，万事顺意','愿你被这个世界温柔以待','往后的每个圣诞都有我','新的一年，所求皆如愿','你是我今年最好的礼物'];
+const BLESS=["开心快乐，万事顺意", "愿你被这个世界温柔以待", "往后的每个圣诞都有我", "新的一年，所求皆如愿", "你是我今年最好的礼物", "今晚的雪，替我抱抱你", "全世界的星光都偏爱你", "以后的冬天，我都陪你过", "遇见你，是今年最好的事", "圣诞快乐，我的唯一", "天冷了，手给我", "谢谢你一直在我身边", "敬我们闪闪发光的友谊", "好运和快乐都分你一半", "愿你今年也闪闪发光", "愿你自由自在，不慌不忙", "平安喜乐，万事胜意", "愿你身体健康，笑口常开", "愿家人团圆，灯火可亲", "谢谢你一直把我照顾好", "无论多远，心都在家里", "新的一年，一切都会好起来", "愿你所求皆所愿，所行皆坦途", "愿你所到之处，皆是晴天", "愿你的冬天，有雪也有暖", "愿你的每一天都有小惊喜", "许下的愿望，都会被听见", "愿你的日子，甜过圣诞糖果", "愿你勇敢，也被温柔以待", "愿你眼里有光，心中有爱"];
+const BLESS_TAG=["如意", "温柔", "相伴", "新年", "心意", "想你", "偏爱", "陪你", "心动", "唯一", "暖手", "好友", "干杯", "好运", "发光", "自在", "平安", "健康", "团圆", "感谢", "想家", "新岁", "坦途", "晴天", "暖冬", "惊喜", "星愿", "甜甜", "勇敢", "有光"],BLESS_CAT=["通用", "恋人", "恋人", "新年", "恋人", "恋人", "恋人", "恋人", "恋人", "恋人", "恋人", "朋友", "朋友", "朋友", "朋友", "朋友", "家人", "家人", "家人", "家人", "家人", "新年", "新年", "新年", "新年", "新年", "通用", "通用", "通用", "通用"];
 const HOLO=[{id:'rainbow',name:'极光金箔'},{id:'star',name:'星尘闪粉'},{id:'snow',name:'冰晶雪花'}];
 // Tap-the-screen blessings: a fixed pool of 30, dealt from a shuffled deck so none repeats until all have shown.
 const RAND=['愿你被这个世界温柔以待','新的一年，所求皆如愿','平安喜乐，万事胜意','愿你的冬天有人暖手','今年也要做最闪亮的人','圣诞快乐，和每一个明天','愿所有美好都如约而至',
@@ -1070,22 +1072,28 @@ function chipRow(el,opts,get,set,render){const box=$(el);box.innerHTML=opts.map(
 chipRow('oTheme',THEMES,o=>S.theme===o,o=>{S.theme=o;applyTheme();setFormation(S.kind,true);},(o,i)=>`<button class="sw" data-i="${i}"><b style="background:${o.sw}"></b>${o.name}</button>`);
 chipRow('oTop',TOPS,o=>S.top===o.id,o=>{S.top=o.id;setFormation(S.kind,true);});
 chipRow('oFx',FX,o=>S.fx===o.id,o=>{S.fx=o.id;demoFx();});
-const presetNames=['如意','温柔','相伴','新年','心意'];
+const presetNames=BLESS_TAG;
 function syncBless(){
   [...$('oBless').children].forEach((el,i)=>{el.setAttribute('aria-pressed',S.bless===BLESS[i]);el.setAttribute('aria-selected',S.bless===BLESS[i]);});
   const k=BLESS.indexOf(S.bless);$('blessNow').innerHTML=`<b>${k>=0?presetNames[k]:'我写的'}</b>${esc(S.bless)}`;
   $('wordCount').textContent=$('iBless').value.length+'/24';
 }
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function blessOpen(on){$('blessPick').classList.toggle('open',on);$('blessBtn').setAttribute('aria-expanded',on);if(on)setTimeout(()=>$('oBless').scrollIntoView({block:'nearest',behavior:'smooth'}),320);}
+function blessOpen(on){$('blessPick').classList.toggle('open',on);$('steps').classList.toggle('tall',on);$('blessBtn').setAttribute('aria-expanded',on);if(on)setTimeout(()=>$('blessPick').scrollIntoView({block:'start',behavior:'smooth'}),60);}
 $('blessBtn').onclick=()=>blessOpen(!$('blessPick').classList.contains('open'));
 addEventListener('pointerdown',e=>{if(!e.target.closest('#blessPick'))blessOpen(false);});
+const BLESS_TABS=['全部','恋人','朋友','家人','新年'];let blessCat='全部';
+function blessFilter(c){blessCat=c;[...$('blessTabs').children].forEach(b=>b.setAttribute('aria-selected',b.textContent===c));
+  [...$('oBless').children].forEach((el,i)=>el.hidden=c!=='全部'&&BLESS_CAT[i]!==c);$('oBless').scrollTop=0;}
+$('blessTabs').innerHTML=BLESS_TABS.map(c=>`<button type="button" role="tab">${c}</button>`).join('');
+$('blessTabs').onclick=e=>{const b=e.target.closest('button');if(b)blessFilter(b.textContent);};
 BLESS.forEach((text,i)=>{
   const el=document.createElement('button');el.type='button';el.setAttribute('role','option');el.innerHTML=`<b>${presetNames[i]}</b><span>${text}</span>`;el.title=text;
   el.setAttribute('aria-label',presetNames[i]+' · '+text);
   el.onclick=()=>{$('iBless').value=S.bless=text;syncBless();blessOpen(false);};
   $('oBless').append(el);
 });
+blessFilter('全部');
 $('iBless').value=S.bless;syncBless();
 $('iBless').oninput=e=>{S.bless=e.target.value.trim()||BLESS[0];syncBless()};
 chipRow('oHolo',HOLO,o=>S.holo===o.id,o=>{S.holo=o.id;$('miniH').className='mini c3m h-'+o.id;});
