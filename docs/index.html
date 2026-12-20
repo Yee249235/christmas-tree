@@ -5838,6 +5838,8 @@ $('bSet').onclick=e=>{e.stopPropagation();hideCard(true);$('gcBtn').classList.re
 $('bMusic').onclick=e=>{e.stopPropagation();if(playing)stopSong();else playSong();$('bMusic').classList.toggle('off',!playing);};
 $('bWall').onclick=e=>{e.stopPropagation();setWall(!wall);};
 $('bWish').onclick=e=>{e.stopPropagation();nextWishIdea();show($('wish'),true);setTimeout(()=>$('wIn').focus(),300);};
+// every tap on the empty wish box shows another of the 30 ideas; tapping 许愿 without typing makes the one shown
+$('wIn').addEventListener('pointerdown',()=>{if(!$('wIn').value.trim())nextWishIdea();});
 $('wCancel').onclick=()=>show($('wish'),false);
 $('wForm').onsubmit=e=>{e.preventDefault();const v=clean($('wIn').value.trim())||wishIdea;$('wIn').value='';show($('wish'),false);setTimeout(()=>makeWish(v),350);};
 // Screen-space particles for the lighter effects: hearts float up, confetti falls, flakes drift, stars burst.
