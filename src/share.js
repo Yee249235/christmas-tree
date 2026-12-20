@@ -1,0 +1,118 @@
+const dialog=$('studioDialog');
+function panel(id,title){
+  for(const section of dialog.querySelectorAll('section'))section.hidden=section.id!==id;
+  $('panelTitle').textContent=title;
+  if(!dialog.open)dialog.showModal();
+}
+$('closePanel').onclick=$('filmOk').onclick=()=>dialog.close();
+dialog.onclick=e=>{if(e.target===dialog&&e.clientY<dialog.getBoundingClientRect().top)dialog.close()};
+function sendMenu(){panel('sendMenu','把礼物送给 TA')}
+document.querySelectorAll('.returnMenu').forEach(el=>el.onclick=sendMenu);
+$('bRec').onclick=sendMenu;
+$('chooseFilm').onclick=()=>panel('sendFilm','如何录下来');
+$('chooseFile').onclick=()=>{
+  $('parcelSummary').textContent='送给 '+($('iTo').value.trim()||'你')+' · 祝福与场景设置 · '+S.photos.length+' 张成品照';
+  $('wishOption').hidden=!wishes.length;$('packStars').checked=false;
+  $('instructions').hidden=true;$('downloadStatus').textContent='';
+  $('copyInstructions').textContent='复制发给朋友的打开说明';
+  panel('sendFile','保存一份能玩的礼物');
+};
+const instructions='送你一份可以玩的圣诞礼物！请先下载 HTML 文件，用支持网页脚本的浏览器打开，点「拆开礼物」。聊天或网盘预览可能打不开，如果手机不支持，请用电脑浏览器打开，或找我要录屏版。';
+$('copyInstructions').onclick=async()=>{
+  try{await navigator.clipboard.writeText(instructions);$('copyInstructions').textContent='已复制，粘贴到聊天框即可'}
+  catch{$('instructions').hidden=false;$('instructions').value=instructions;$('instructions').select()}
+};
+function saveGift(){
+  const gift={cardIds,to:$('iTo').value.trim(),from:$('iFrom').value.trim(),theme:THEMES.indexOf(S.theme),
+    kind:S.kind,top:S.top,fx:S.fx,bless:S.bless,holo:S.holo,paper:gcw.dataset.paper||'red',
+    name:S.name,snow:S.snow,music:playing,
+    stars:$('packStars').checked?wishes.map(w=>w.text):[],
+    photos:S.photos.map(ph=>ph.dec.toDataURL('image/jpeg',.93))};
+  const data=JSON.stringify(gift).replaceAll('<','\\u003c');
+  const marker='<script id="parcelData" type="application/json">null';
+  if(!cleanPage.includes(marker))throw Error('Missing parcel slot');
+  const output=cleanPage.replace(marker,()=>marker.slice(0,-4)+data);
+  const link=document.createElement('a');
+  link.download='圣诞礼物'+(gift.to?' · 给'+gift.to.replace(/[\\/:*?"<>|]/g,''):'')+'.html';
+  link.href=URL.createObjectURL(new Blob([output],{type:'text/html;charset=utf-8'}));
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+}
+$('downloadGift').onclick=()=>{
+  try{saveGift();$('downloadStatus').textContent='已请求下载。请在下载列表中确认，再发送新保存的文件。若浏览器不支持下载，可改用录屏。'}
+  catch{$('downloadStatus').textContent='这次没能生成文件，请重试或选择录屏。'}
+};
+function setupAuthor(){
+  const hasLink=/^https:\/\//i.test(author.homepage);
+  if(!hasLink&&!author.contact)return;
+  $('about').hidden=$('aboutSend').hidden=false;
+  $('authorName').textContent=author.name||'圣诞礼物制作器';
+  $('contactValue').textContent=author.contact;
+  $('copyContact').hidden=!author.contact;
+  if(hasLink){$('authorLink').hidden=false;$('authorLink').href=author.homepage}
+  $('about').onclick=$('aboutSend').onclick=()=>panel('authorPanel','联系作者');
+  $('copyContact').onclick=async()=>{
+    try{await navigator.clipboard.writeText(author.contact);$('copyContact').textContent='已复制'}
+    catch{$('copyContact').textContent='请长按上方文字复制'}
+  };
+}
+setupAuthor();
+async function receiveGift(gift){
+  clearTimeout(tourT);autoTour=false;
+  document.body.classList.add('receiving');$('parcel').hidden=false;
+  $('recipient').textContent='致 '+(gift.to||'特别的你');
+  $('sender').textContent=(gift.from||'有人')+' 为你准备了一份圣诞礼物';
+  $('iTo').value=gift.to;$('iFrom').value=gift.from;$('iBless').value=gift.bless;
+  S.theme=THEMES[gift.theme];S.bless=gift.bless;
+  for(const key of ['top','fx','holo','name','snow','music'])S[key]=gift[key];
+  gcw.dataset.paper=gift.paper;applyTheme();pickKind(gift.kind,true);setFormation(S.kind,false);drawPlaque();
+  $('bSet').textContent='我也做';$('bSet').setAttribute('aria-label','新建自己的礼物');
+  $('bSet').onclick=()=>{
+    if(!confirm('打开空白制作页？原礼物仍保存在收到的文件里。'))return;
+    if(playing)stopSong();
+    location.replace(URL.createObjectURL(new Blob([cleanPage],{type:'text/html;charset=utf-8'})));
+  };
+  const photos=await Promise.all(gift.photos.map(async src=>{
+    try{
+      const im=new Image();im.src=src;await im.decode();
+      const c=document.createElement('canvas');c.width=c.height=720;c.getContext('2d').drawImage(im,0,0);
+      return {orig:c,dec:c,filter:'none',frame:'none',stk:[],date:false};
+    }catch{return null}
+  }));
+  S.photos=photos.filter(Boolean);rebuildPhotos();
+  if(S.photos.length!==photos.length)$('parcelHelp').textContent='有照片未能加载，仍可拆开阅读祝福';
+  $('unwrap').disabled=false;$('unwrap').textContent='拆开礼物';
+  $('unwrap').onclick=()=>{
+    $('parcel').hidden=true;document.body.classList.remove('receiving');
+    begin();for(const text of gift.stars)makeWish(text,true);
+  };
+}
+let filmTimers=[],lp;
+function cue(ms,fn){filmTimers.push(setTimeout(()=>{if(document.body.classList.contains('rec'))fn()},ms))}
+function endFilm(){
+  for(const id of filmTimers)clearTimeout(id);
+  filmTimers=[];clearTimeout(lp);$('countdown').hidden=true;
+  document.body.classList.remove('rec');hideCard(true);show(layer,false);setWall(false);
+  if(mode==='done')$('gcBtn').classList.add('show');
+  panel('filmDone','演示已结束');
+}
+$('startFilm').onclick=()=>{
+  dialog.close();document.body.classList.add('rec');
+  $('countdown').hidden=false;$('countdown').textContent='3';
+  cue(1000,()=>$('countdown').textContent='2');cue(2000,()=>$('countdown').textContent='1');
+  cue(3000,()=>{$('countdown').hidden=true;begin()});
+};
+addEventListener('pointerdown',()=>{if(document.body.classList.contains('rec'))lp=setTimeout(endFilm,1000)});
+for(const event of ['pointerup','pointercancel'])addEventListener(event,()=>clearTimeout(lp));
+function autoShow(){
+  const rec=document.body.classList.contains('rec');
+  const surpriseScene=()=>{if(S.kind==='globe')shake(1.1);if(S.kind==='santa')armBoost=1};
+  if(!rec){surpriseScene();return}
+  cue(13800,surpriseScene);
+  if(pols.length){
+    cue(15800,()=>setWall(true));cue(18700,()=>openCard(0));
+    cue(21500,()=>flipT=180);cue(24900,()=>{show(layer,false);setWall(false)});
+  }
+  cue(pols.length?26500:15500,()=>{firework();chime()});
+  cue(pols.length?30400:19500,endFilm);
+}

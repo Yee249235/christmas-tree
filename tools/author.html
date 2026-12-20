@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圣诞礼物 · 作者设置</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#243652,#090e20);color:#f7edd9;font:15px/1.6 system-ui;padding:6vh 16px}form{margin:auto;max-width:460px;background:#10192dd9;border:1px solid #dbba794f;padding:26px;border-radius:24px}h1{margin:0;font:26px serif;color:#f9d79e}p,output{color:#bbc6d8;font-size:14px}label,output{display:block;margin-top:18px}input,button{display:block;width:100%;border-radius:10px;border:1px solid #ffffff24;background:#ffffff08;padding:12px;color:inherit;font:inherit;margin-top:6px}button{margin-top:24px;background:#ffdda2;color:#34251a;cursor:pointer;font-weight:bold}
+</style>
+<form id="settings">
+<h1>✧　礼物署名</h1>
+<p>这里填写的联系方式会公开显示在制作页和收礼页。所有操作都在本机完成，原文件保持不变。</p>
+<label>选择空白制作页「圣诞礼物.html」<input type="file" accept=".html" required id="source"></label>
+<label>作者昵称<input id="nickname" maxlength="30" placeholder="显示在「联系作者」中"></label>
+<label>公开联系方式<input id="contact" maxlength="80" placeholder="例如工作邮箱或社交账号"></label>
+<label>个人主页<input type="url" id="homepage" placeholder="https://…" pattern="https://.+"></label>
+<button>保存带署名的制作页</button>
+<output id="result" aria-live="polite">联系方式和主页至少填写一项。只分发生成的制作页即可。</output>
+</form>
+<script>
+const field=id=>document.getElementById(id),value=id=>field(id).value.trim();
+field('settings').onsubmit=async e=>{
+  e.preventDefault();
+  const result=field('result'),author={name:value('nickname'),contact:value('contact'),homepage:value('homepage')};
+  if(!author.contact&&!author.homepage){result.textContent='请填写公开联系方式或主页。';return}
+  try{
+    const html=await field('source').files[0].text(),line=/^const author=\{[^\r\n]*\};$/m;
+    if(!html.includes('<script id="parcelData" type="application/json">null<\/script>')||!line.test(html)){
+      result.textContent='请选择新版空白制作页，不能使用已经装入照片的礼物。';return
+    }
+    const updated=html.replace(line,()=>'const author='+JSON.stringify(author).replaceAll('<','\\u003c')+';');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([updated],{type:'text/html;charset=utf-8'}));
+    a.download='圣诞礼物-带作者.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    result.textContent='请在下载列表找到「圣诞礼物-带作者.html」，打开核对右下角的「联系作者」后再分发。';
+  }catch{result.textContent='文件读取失败，请重新选择本机文件。'}
+};
+</script></html>

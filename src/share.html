@@ -1,0 +1,43 @@
+<button id="about" hidden>联系作者</button>
+<dialog id="studioDialog" aria-labelledby="panelTitle">
+  <button id="closePanel" aria-label="关闭">×</button>
+  <div class="engrave">✦　CHRISTMAS POST　✦</div>
+  <h2 id="panelTitle">把礼物送给 TA</h2>
+  <section id="sendMenu">
+    <button class="sendRoute" id="chooseFile"><span>✉</span><div>发互动礼物<small>用 HTML 拆信、翻照片、许愿</small></div><b>›</b></button>
+    <button class="sendRoute" id="chooseFilm"><span>▷</span><div>录视频发给朋友<small>用手机系统录屏，适合聊天和发动态</small></div><b>›</b></button>
+    <button class="quiet" id="aboutSend" hidden>联系作者</button>
+  </section>
+  <section id="sendFile" hidden>
+    <div id="parcelSummary"></div>
+    <label id="wishOption"><input type="checkbox" id="packStars"> 连同我写的愿望一起送出</label>
+    <p>下载后，把文件作为附件发给朋友。收到的人都能查看、保存或转发其中的内容，请确认照片适合分享。</p>
+    <button id="downloadGift" class="primary">保存互动礼物 .html</button>
+    <p id="downloadStatus" role="status"></p>
+    <button class="quiet" id="copyInstructions">复制发给朋友的打开说明</button>
+    <textarea id="instructions" readonly hidden aria-label="打开说明"></textarea>
+    <button class="returnMenu">‹ 其他送法</button>
+  </section>
+  <section id="sendFilm" hidden>
+    <ol><li>从手机控制中心开启「屏幕录制」。</li><li>回到这里点下方按钮。倒数结束后，按钮会隐藏，礼物自动播放。</li><li>看到结束提示后停止系统录屏。从相册剪掉开头和结尾，再把视频发给朋友。</li></ol>
+    <p>网页只播放动画，不会自动录制或保存视频。演示时长按画面 1 秒可退出。</p>
+    <button class="primary" id="startFilm">我已开启录屏，开始倒数</button>
+    <button class="returnMenu">‹ 其他送法</button>
+  </section>
+  <section id="filmDone" hidden><p>请在系统里停止录屏，再去相册查看视频。</p><button class="primary" id="filmOk">知道了</button></section>
+  <section id="authorPanel" hidden>
+    <h3 id="authorName"></h3><p id="contactValue"></p>
+    <button class="primary" id="copyContact">复制联系方式</button>
+    <a id="authorLink" target="_blank" rel="noopener noreferrer" hidden>访问作者主页 ↗</a>
+  </section>
+</dialog>
+<div id="countdown" hidden></div>
+<section id="parcel" hidden>
+  <div class="wrapLetter">
+    <div class="engrave">✦　SPECIAL DELIVERY　✦</div>
+    <div id="wax" aria-hidden="true">❄</div>
+    <h1 id="recipient"></h1><p id="sender"></p>
+    <button class="primary" id="unwrap" disabled>正在准备礼物…</button>
+    <p id="parcelHelp">拆开后可以拖动场景，轻点画面有惊喜</p>
+  </div>
+</section>
