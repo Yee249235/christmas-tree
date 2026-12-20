@@ -150,7 +150,8 @@ input::placeholder{color:rgba(246,239,227,.32)}
       <div class="lab"><span>收件人</span><span>落款可选</span></div>
       <div class="r2"><input type="text" id="iTo" maxlength="8" placeholder="送给谁"><input type="text" id="iFrom" maxlength="8" placeholder="你的名字（可不填）"></div>
       <div class="lab"><span>选一句祝福，或直接改写</span><span id="wordCount"></span></div>
-      <div id="oBless" role="group" aria-label="五种祝福"></div>
+      <div class="bpick" id="blessPick"><button type="button" id="blessBtn" aria-haspopup="listbox" aria-expanded="false"><span id="blessNow"></span><i aria-hidden="true">▾</i></button>
+        <div id="oBless" role="listbox" aria-label="五种祝福"></div></div>
       <input type="text" id="iBless" aria-label="贺卡祝福语" maxlength="24" placeholder="写下你的祝福，留空使用第一句">
       <div id="paperChoices" role="group" aria-label="信纸配色"><span>信纸</span><button data-paper="red" aria-pressed="true">暖金</button><button data-paper="pine" aria-pressed="false">松绿</button><button data-paper="blue" aria-pressed="false">冰蓝</button></div>
     </div>
@@ -494,7 +495,13 @@ const TOPS=[{id:'star',name:'星星',svg:'<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1
 const FX=[{id:'wave',name:'光波'},{id:'fire',name:'烟花'},{id:'meteor',name:'流星雨'},{id:'mix',name:'随机惊喜'}];
 const BLESS=['开心快乐，万事顺意','愿你被这个世界温柔以待','往后的每个圣诞都有我','新的一年，所求皆如愿','你是我今年最好的礼物'];
 const HOLO=[{id:'rainbow',name:'极光金箔'},{id:'star',name:'星尘闪粉'},{id:'snow',name:'冰晶雪花'}];
-const RAND=['愿你被这个世界温柔以待','新的一年，所求皆如愿','平安喜乐，万事胜意','愿你的冬天有人暖手','今年也要做最闪亮的人','圣诞快乐，和每一个明天','愿所有美好都如约而至'];
+// Tap-the-screen blessings: a fixed pool of 30, dealt from a shuffled deck so none repeats until all have shown.
+const RAND=['愿你被这个世界温柔以待','新的一年，所求皆如愿','平安喜乐，万事胜意','愿你的冬天有人暖手','今年也要做最闪亮的人','圣诞快乐，和每一个明天','愿所有美好都如约而至',
+ '愿你笑起来的样子一直都在','冬天再冷，也有人记得你','愿你被好运轻轻砸中','今晚的星星都在为你亮','愿你所到之处皆是晴天','把最甜的那块蛋糕留给你',
+ '愿你的袜子里装满惊喜','慢慢来，好事都在路上','愿你永远有人一起看雪','这一年辛苦啦，抱一下','愿你心里一直有光','圣诞老人说你今年很乖',
+ '愿每个清晨都有热可可','愿你想见的人都在身边','许个愿吧，会实现的','愿你的烦恼都被雪盖住','今天也要被温柔接住','愿你被爱，也一直去爱',
+ '愿你健康，也一直快乐','把这份好运分你一半','愿你的明年比今年更好','愿你永远有地方可以回家','谢谢你出现在我的这一年'];
+let blessDeck=[];function nextBless(){if(!blessDeck.length){blessDeck=RAND.map((_,i)=>i);for(let i=blessDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[blessDeck[i],blessDeck[j]]=[blessDeck[j],blessDeck[i]];}}return RAND[blessDeck.pop()];}
 const S={theme:THEMES[0],kind:'globe',top:'star',fx:'mix',bless:BLESS[0],holo:'rainbow',name:true,snow:true,music:true,photos:[]};
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1065,13 +1072,18 @@ chipRow('oTop',TOPS,o=>S.top===o.id,o=>{S.top=o.id;setFormation(S.kind,true);});
 chipRow('oFx',FX,o=>S.fx===o.id,o=>{S.fx=o.id;demoFx();});
 const presetNames=['如意','温柔','相伴','新年','心意'];
 function syncBless(){
-  [...$('oBless').children].forEach((el,i)=>el.setAttribute('aria-pressed',S.bless===BLESS[i]));
+  [...$('oBless').children].forEach((el,i)=>{el.setAttribute('aria-pressed',S.bless===BLESS[i]);el.setAttribute('aria-selected',S.bless===BLESS[i]);});
+  const k=BLESS.indexOf(S.bless);$('blessNow').innerHTML=`<b>${k>=0?presetNames[k]:'我写的'}</b>${esc(S.bless)}`;
   $('wordCount').textContent=$('iBless').value.length+'/24';
 }
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function blessOpen(on){$('blessPick').classList.toggle('open',on);$('blessBtn').setAttribute('aria-expanded',on);if(on)setTimeout(()=>$('oBless').scrollIntoView({block:'nearest',behavior:'smooth'}),320);}
+$('blessBtn').onclick=()=>blessOpen(!$('blessPick').classList.contains('open'));
+addEventListener('pointerdown',e=>{if(!e.target.closest('#blessPick'))blessOpen(false);});
 BLESS.forEach((text,i)=>{
-  const el=document.createElement('button');el.textContent=presetNames[i];el.title=text;
+  const el=document.createElement('button');el.type='button';el.setAttribute('role','option');el.innerHTML=`<b>${presetNames[i]}</b><span>${text}</span>`;el.title=text;
   el.setAttribute('aria-label',presetNames[i]+' · '+text);
-  el.onclick=()=>{$('iBless').value=S.bless=text;syncBless()};
+  el.onclick=()=>{$('iBless').value=S.bless=text;syncBless();blessOpen(false);};
   $('oBless').append(el);
 });
 $('iBless').value=S.bless;syncBless();
@@ -1106,6 +1118,9 @@ $('nextB').onclick=()=>{if(step<2)showStep(step+1);else begin();};
 /*GREETING*/
 /* ================= play flow ================= */
 let tPhase=0,rotY=0,velY=.0025,tilt=.08,drag=false,lastX=0,downX=0,downY=0,downT=0,wave=-20,burst=0,burstV=0,dragOff=0;
+// 360° turntable: spinW is angular speed in rad/s; a horizontal drag takes over, release keeps the angle and eases back to the idle motion
+let spinW=0,lastMoveT=0,releaseT=-9,turned=false;
+const canTurn=()=>(mode==='idle'||mode==='done')&&!wall;
 const msg=$('msg'),ctrl=$('ctrl'),hint=$('hint'),bless=$('bless');
 function show(el,on){el.classList.toggle('show',on);}
 function defaultHint(){return S.kind==='globe'?'摇一摇手机，或点一下屏幕下雪':S.kind==='santa'?'点屏幕，圣诞老人会送你祝福':'拖动旋转 · 轻点屏幕有惊喜';}
@@ -1131,7 +1146,7 @@ function demoFx(){let fx=S.fx;if(fx==='mix')fx=['wave','fire','meteor'][(Math.ra
 function surprise(){let fx=S.fx;if(fx==='mix')fx=['wave','fire','meteor'][(Math.random()*3)|0];
   if(S.kind==='globe')shake(.9);if(S.kind==='santa'){U.uNose.value=2.5;armBoost=1;}
   if(fx==='wave'){burstV=.9;wave=-6;}if(fx==='fire'){firework();setTimeout(firework,350);if(Math.random()<.6)setTimeout(firework,700);}if(fx==='meteor')meteors();
-  chime();bless.textContent=RAND[(Math.random()*RAND.length)|0];show(bless,true);clearTimeout(bless._t);bless._t=setTimeout(()=>show(bless,false),2600);}
+  chime();bless.textContent=nextBless();show(bless,true);clearTimeout(bless._t);bless._t=setTimeout(()=>show(bless,false),2600);}
 let armBoost=0;
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function pick(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera);
@@ -1141,9 +1156,20 @@ function tap(e){if(mode!=='done')return;const h=pick(e);
   if(h&&h.type==='photo'){if(wall)openCard(h.i);else setWall(true);return;}
   if(h&&h.type==='wish'){toast('✦ '+h.w.text,2400);burstAt(h.w.star.position,80,2.5);chime();return;}
   if(wall){setWall(false);return;}surprise();}
-canvas.addEventListener('pointerdown',e=>{drag=true;lastX=downX=e.clientX;downY=e.clientY;downT=performance.now();});
-addEventListener('pointermove',e=>{if(!drag||mode!=='done'||wall)return;const dx=e.clientX-lastX;lastX=e.clientX;velY=dx*.0045;rotY+=velY;dragOff+=velY;});
-addEventListener('pointerup',e=>{if(!drag)return;drag=false;if(Math.hypot(e.clientX-downX,e.clientY-downY)<10&&performance.now()-downT<350)tap(e);});
+canvas.addEventListener('pointerdown',e=>{drag=true;turned=false;lastX=downX=e.clientX;downY=e.clientY;downT=lastMoveT=performance.now();if(canTurn())spinW=0;});
+addEventListener('pointermove',e=>{if(!drag)return;const now=performance.now(),dx=e.clientX-lastX;lastX=e.clientX;
+  if(!turned&&Math.abs(e.clientX-downX)>8&&Math.abs(e.clientX-downX)>Math.abs(e.clientY-downY))turned=true;
+  if(!turned||!canTurn()){lastMoveT=now;return;}
+  const d=dx*(Math.PI*1.8/Math.max(320,innerWidth));rotY+=d;
+  const w=d/Math.max(8,now-lastMoveT)*1000;spinW+= (w-spinW)*.5;lastMoveT=now;});
+function endDrag(e,cancel){if(!drag)return;drag=false;releaseT=clock.elapsedTime;
+  if(performance.now()-lastMoveT>90)spinW*=.2;spinW=Math.max(-9,Math.min(9,spinW));
+  if(!cancel&&!turned&&Math.hypot(e.clientX-downX,e.clientY-downY)<10&&performance.now()-downT<350){if(mode==='done')tap(e);else if(mode==='idle')idleTap();}}
+addEventListener('pointerup',e=>endDrag(e,false));addEventListener('pointercancel',e=>endDrag(e,true));
+// Tap on the model while choosing: same theme reactions as the finished page, lighter.
+function idleTap(){if(!FCUR)return;magicStart=clock.elapsedTime;
+  if(S.kind==='globe')shake(.9);else if(S.kind==='santa'){armBoost=1.2;U.uNose.value=2.5;}else{wave=-6;burstAt(V(0,6.4,0),90,3.2);}
+  if(S.music!==false)chime();}
 let lastShake=0;addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity||e.acceleration;if(!a||mode!=='done')return;const m=Math.hypot(a.x||0,a.y||0,a.z||0);if(m>22&&performance.now()-lastShake>600){lastShake=performance.now();if(S.kind==='globe'){shake(1);chime();}else surprise();}});
 /*SEND*/
 /* ================= holo card ================= */
@@ -1233,12 +1259,13 @@ function loop(){
   const go=gk.uK.value;baseMat.uniforms.opacityK.value=goldMat.uniforms.opacityK.value=go;plaque.material.opacity=go;globe.visible=go>.02;gSnow.visible=gOn;updGlobe(dt,t,gOn);
   // rotation
   if(full||wall){const tg=Math.round(rotY/6.2832)*6.2832;rotY+=(tg-rotY)*.06;velY=0;tilt+=(0-tilt)*.08;dragOff*=.9;}
-  else if(FCUR&&FCUR.spin&&mode==='idle'){
-    const front=Math.round(rotY/(2*Math.PI))*2*Math.PI;
-    rotY+=(front+.26*Math.sin(t*.52)-rotY)*.09;velY=0;tilt+=(.04-tilt)*.06;
-  }
-  else if(FCUR&&FCUR.spin){if(!drag){velY+=(.0014-velY)*.02;rotY+=velY;}tilt+=((mode==='idle'?.08:.04)-tilt)*.02;}
-  else{if(!drag)dragOff*=.97;const tg=Math.sin(t*.35)*(S.kind==='santa'?.1:.22)+dragOff;rotY+=(tg-rotY)*.05;tilt+=(.02-tilt)*.02;}
+  else if(drag&&turned){tilt+=((FCUR&&FCUR.spin?.06:.02)-tilt)*.05;}
+  else if(FCUR&&FCUR.spin){ // tree: free 360°, release keeps the angle and glides back into a slow auto-spin
+    spinW+=(.3-spinW)*(1-Math.exp(-dt*1.1));rotY+=spinW*dt;tilt+=((mode==='idle'?.08:.04)-tilt)*.02;}
+  else{ // globe / santa are built for the front: drag freely, then glide back to the nearest front view
+    if(clock.elapsedTime-releaseT<.7){spinW*=Math.exp(-dt*5);rotY+=spinW*dt;}
+    else{const front=Math.round(rotY/(2*Math.PI))*2*Math.PI,tg=front+Math.sin(t*.35)*(S.kind==='santa'?.1:.22);rotY+=(tg-rotY)*(1-Math.exp(-dt*2.4));}
+    tilt+=(.02-tilt)*.02;}
   root.rotation.y=rotY;root.rotation.x=tilt;U.uRot.value=rotY;
   armBoost=Math.max(0,armBoost-dt*.5);U.uArm.value=FCUR&&FCUR.armAmp?Math.sin(t*(2+armBoost*4))*(FCUR.armAmp+armBoost*.08):0;U.uNose.value=Math.max(.3+.3*Math.sin(t*3),U.uNose.value-dt*2);
   burstV+=(-burst*14-burstV*3.2)*dt;burst+=burstV*dt*6;U.uBurst.value=Math.max(0,burst);if(wave<8)wave+=dt*7;U.uWave.value=wave;

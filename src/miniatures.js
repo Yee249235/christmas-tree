@@ -132,6 +132,7 @@ function presentKit(t,dt){
   bulbs.material.opacity=(.74+.16*Math.sin(2*t))*u.value*(1-uni.moon.value);
   bulbs.material.size=(S.kind==='globe'?1.46:1.41)+flash*(1.45+.7*Math.sin(t*12));
   if(S.kind==='tree')glow.scale.multiplyScalar(1+flash*.75);
+  if(moving.StarTop){const s=moving.StarTop;if(s.userData.r0==null)s.userData.r0=s.rotation.y;s.rotation.y=s.userData.r0-root.rotation.y;}
   if(moving.SantaHead){
     moving.SantaHead.rotation.z=.055*Math.sin(2*t);
     moving.WavingMitten.rotation.z=Math.sin(t*3)*(.14+armBoost*.44);

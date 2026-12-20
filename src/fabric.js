@@ -39,7 +39,7 @@ $('magic').onclick=()=>{
   else {
     armBoost=1.4;
     const ribbon=$('tinyGift');
-    ribbon.querySelector('span').textContent=RAND[Math.floor(Math.random()*RAND.length)];
+    ribbon.querySelector('span').textContent=nextBless();
     ribbon.classList.remove('unwrap');void ribbon.offsetWidth;ribbon.classList.add('unwrap');
     clearTimeout(ribbon._t);ribbon._t=setTimeout(()=>ribbon.classList.remove('unwrap'),3500);
   }

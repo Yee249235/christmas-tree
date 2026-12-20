@@ -41,7 +41,9 @@ async function check() {
     await page.emulateMedia({reducedMotion:'reduce'});
     assert.equal(await page.locator('#oBless button').count(),5);
     for(let i=0;i<5;i++){
+      await page.click('#blessBtn'); // presets now live in a dropdown
       await page.locator('#oBless button').nth(i).click();
+      assert.equal(await page.getAttribute('#blessBtn','aria-expanded'),'false');
       const text=await page.inputValue('#iBless');
       await page.click('#previewCard');
       await page.waitForSelector('#gcw.complete');

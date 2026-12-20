@@ -1,7 +1,16 @@
 @font-face{font-family:LongCang;src:url(data:font/woff2;base64,/*LONG*/) format("woff2");font-display:block}
 #steps{height:min(55vh,418px)}
 #steps .lab{margin:12px 0 7px;letter-spacing:.06em}
-#oBless{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+#blessPick{position:relative;margin-bottom:10px}
+#blessBtn{width:100%;min-height:50px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:14px;border:1px solid var(--acc);background:rgba(var(--glow),.08);color:var(--ink);font-size:15px;text-align:left}
+#blessNow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#blessNow b,#oBless b{display:inline-block;min-width:2.6em;margin-right:8px;color:var(--acc);font-weight:600}
+#blessBtn i{font-style:normal;color:var(--acc);transition:transform .25s}
+#blessPick.open #blessBtn i{transform:rotate(180deg)}
+#oBless{display:flex;flex-direction:column;gap:6px;max-height:0;overflow:hidden;opacity:0;visibility:hidden;transition:max-height .3s ease,opacity .2s,margin .3s,visibility 0s .3s}
+#blessPick.open #oBless{max-height:320px;opacity:1;visibility:visible;margin-top:8px;transition:max-height .3s ease,opacity .2s,margin .3s,visibility 0s}
+#oBless button{display:flex;align-items:center;text-align:left;padding:0 14px;min-height:46px!important}
+#oBless button span{flex:1}
 #oBless button,#previewCard,#letterActions button{border:1px solid var(--line);background:#ffffff08;color:var(--ink);border-radius:14px;min-height:41px;font-size:14px}
 #oBless button[aria-pressed=true],#previewCard{color:var(--acc);background:rgba(var(--glow),.1);border-color:var(--acc)}
 #previewCard{flex:0 0 39%;border-radius:28px;letter-spacing:.08em}
