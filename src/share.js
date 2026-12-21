@@ -12,7 +12,7 @@ $('bRec').onclick=sendMenu;
 $('chooseFilm').onclick=()=>panel('sendFilm','如何录下来');
 $('chooseFile').onclick=()=>{
   $('parcelSummary').textContent='送给 '+($('iTo').value.trim()||'你')+' · 祝福与场景设置 · '+S.photos.length+' 张成品照';
-  $('wishOption').hidden=!wishes.length;$('packStars').checked=false;
+  $('wishOption').hidden=XHS||!wishes.length;$('packStars').checked=false;
   $('instructions').hidden=true;$('downloadStatus').textContent='';
   $('copyInstructions').textContent='复制发给朋友的打开说明';
   panel('sendFile','保存一份能玩的礼物');
@@ -37,6 +37,33 @@ function saveGift(){
   link.href=URL.createObjectURL(new Blob([output],{type:'text/html;charset=utf-8'}));
   document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+}
+// ---- 小红书小工具版: no downloads / clipboard / fullscreen there; save a poster to the album or post a note instead
+function giftPoster(){ // 1080×1440 (3:4) picture of the live scene + title + names + blessing
+  renderer.render(scene,camera);const W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),th=S.theme;
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,th.bg[2]);gr.addColorStop(.55,th.bg[1]);gr.addColorStop(1,th.bg[0]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+  const src=renderer.domElement,sw=src.width,sh=src.height,k=Math.max(W/sw,(H*.86)/sh),dw=sw*k,dh=sh*k;g.drawImage(src,(W-dw)/2,H*.07+(H*.86-dh)/2,dw,dh);
+  g.textAlign='center';g.fillStyle='#ffe6b0';g.shadowColor='rgba(255,200,120,.55)';g.shadowBlur=24;g.font='120px GV, cursive';g.fillText('Merry Christmas',W/2,170);
+  g.shadowBlur=0;const to=$('iTo').value.trim(),from=$('iFrom').value.trim(),line=(to?'送给 '+to:'')+(to&&from?' · ':'')+(from?'来自 '+from:'');
+  const fade=g.createLinearGradient(0,H-260,0,H);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=fade;g.fillRect(0,H-260,W,260);
+  g.fillStyle='#fff3dc';g.font='600 46px "PingFang SC","Noto Sans SC",sans-serif';if(S.bless)g.fillText(S.bless.slice(0,22),W/2,H-120);
+  g.fillStyle='#ffd99a';g.font='36px "PingFang SC","Noto Sans SC",sans-serif';if(line)g.fillText(line,W/2,H-60);
+  return c;}
+async function xhsFile(canvas){const r=await window.xhs.miniTool.writeTempFile({data:canvas.toDataURL('image/jpeg',.9)});return r.filePath;}
+if(XHS){
+  $('downloadGift').hidden=$('copyInstructions').hidden=$('wishOption').hidden=true;$('xhsSend').hidden=false;
+  $('fileNote').textContent='把礼物画面存进相册，或直接发成小红书笔记。发出去之前，请确认照片适合公开。';
+  $('chooseFile').querySelector('div').innerHTML='保存或发笔记<small>把礼物画面存进相册，或直接发小红书</small>';
+  $('bFull').hidden=true;$('authorLink').hidden=true;
+  $('xhsSave').onclick=async()=>{const st=$('downloadStatus');st.textContent='正在保存…';
+    try{await window.xhs.miniTool.saveImageToPhotosAlbum({filePath:giftPoster().toDataURL('image/jpeg',.92)});st.textContent='已保存到相册 ✓';}
+    catch(e){st.textContent='没能保存：'+((e&&e.errMsg)||'请检查相册权限后重试');}};
+  $('xhsPost').onclick=async()=>{const st=$('downloadStatus');st.textContent='正在准备笔记…';
+    try{const imgs=[await xhsFile(giftPoster())];for(const ph of S.photos.slice(0,8))imgs.push(await xhsFile(ph.dec));
+      const to=$('iTo').value.trim();
+      await window.xhs.miniTool.postNote({title:('送'+(to||'你')+'一份圣诞礼物🎄').slice(0,20),content:(S.bless||'圣诞快乐')+'\n\n用小工具做的互动圣诞礼物，点下面的小工具也能做一份～ #圣诞礼物 #圣诞树',mediaInfo:{image_resources:imgs.map(url=>({url}))}});
+      st.textContent='';}
+    catch(e){st.textContent='没能打开发笔记：'+((e&&e.errMsg)||'请重试');}};
 }
 $('downloadGift').onclick=()=>{
   try{saveGift();$('downloadStatus').textContent='已请求下载。请在下载列表中确认，再发送新保存的文件。若浏览器不支持下载，可改用录屏。'}
@@ -106,7 +133,7 @@ function fsOn(){const d=document.documentElement,f=d.requestFullscreen||d.webkit
 function fsOff(){const f=document.exitFullscreen||document.webkitExitFullscreen;if(fsEl()&&f){try{const r=f.call(document);if(r&&r.catch)r.catch(()=>{});}catch(e){}}}
 const fsSync=()=>document.body.classList.toggle('fs',!!fsEl());
 document.addEventListener('fullscreenchange',fsSync);document.addEventListener('webkitfullscreenchange',fsSync);
-$('bFull').hidden=!fsCan;
+$('bFull').hidden=XHS||!fsCan;
 $('bFull').onclick=e=>{e.stopPropagation();fsOn();toast('已全屏，可以开始录屏了；按返回键退出全屏',2400);};
 $('startFilm').onclick=()=>{
   fsOn();dialog.close();document.body.classList.add('rec');camTargets();

@@ -11,8 +11,13 @@
   <section id="sendFile" hidden>
     <div id="parcelSummary"></div>
     <label id="wishOption"><input type="checkbox" id="packStars"> 连同我写的愿望一起送出</label>
-    <p>下载后，把文件作为附件发给朋友。收到的人都能查看、保存或转发其中的内容，请确认照片适合分享。</p>
+    <p id="fileNote">下载后，把文件作为附件发给朋友。收到的人都能查看、保存或转发其中的内容，请确认照片适合分享。</p>
     <button id="downloadGift" class="primary">保存互动礼物 .html</button>
+    <div id="xhsSend" hidden>
+      <button id="xhsSave" class="primary">保存礼物画面到相册</button>
+      <button id="xhsPost" class="primary">发一篇小红书笔记</button>
+      <p class="xhsNote">笔记会带上礼物画面和你的成品照片</p>
+    </div>
     <p id="downloadStatus" role="status"></p>
     <button class="quiet" id="copyInstructions">复制发给朋友的打开说明</button>
     <textarea id="instructions" readonly hidden aria-label="打开说明"></textarea>
