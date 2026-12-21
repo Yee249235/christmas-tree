@@ -3,6 +3,7 @@
 // 规则来源：小红书「小工具容器能力清单」——根目录唯一 index.html；脚本必须 <script src>；禁止内联脚本/内联事件、a[download]、外网请求。
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url), out = new URL('build/xhs/pkg/', root);
 let html = readFileSync(new URL('docs/index.html', root), 'utf8');
 rmSync(out, { recursive: true, force: true }); mkdirSync(new URL('js/', out), { recursive: true });
@@ -22,7 +23,9 @@ const bad = [[/<script(?![^>]*\bsrc=)[^>]*>/, 'inline <script>'], [/\son[a-z]+="
 for (const [re, what] of bad) if (re.test(html)) throw new Error('小红书规则不允许：' + what);
 for (let i = 1; i <= n; i++) { const js = readFileSync(new URL(`js/${String(i).padStart(2, '0')}.js`, out), 'utf8'); if (/\bnew Function\s*\(|\beval\s*\(/.test(js)) throw new Error(`js/${i}: eval/new Function`); }
 writeFileSync(new URL('index.html', out), html);
-const zip = new URL('build/xhs/christmas-gift-xhs.zip', root).pathname;
+const zip = fileURLToPath(new URL('build/xhs/christmas-gift-xhs.zip', root)), dir = fileURLToPath(out);
 rmSync(zip, { force: true });
-execFileSync('zip', ['-qr9', zip, '.'], { cwd: out.pathname });
+if (process.platform === 'win32') // Windows has no zip CLI; PowerShell's Compress-Archive keeps index.html at the zip root
+  execFileSync('powershell.exe', ['-NoProfile', '-Command', `Compress-Archive -Path '${dir}*' -DestinationPath '${zip}' -Force`], { stdio: 'inherit' });
+else execFileSync('zip', ['-qr9', zip, '.'], { cwd: dir });
 console.log('built', zip, `(${n} scripts, ${lic.length} licenses)`);
